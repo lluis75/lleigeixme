@@ -1,0 +1,43 @@
+name: App Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Copia la web dins l'app
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp index.html manifest.webmanifest icon.svg icon-192.png icon-512.png android/app/src/main/assets/www/
+
+      - name: Compila l'APK
+        working-directory: android
+        env:
+          BUILD_NUM: ${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Publica l'APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Llegeix-me.apk
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk Llegeix-me.apk --title "Llegeix-me per a Android" --notes "Versió ${{ github.run_number }}. Descarrega Llegeix-me.apk des del mòbil i instal·la-la." --latest

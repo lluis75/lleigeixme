@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'cat.samyama.llegeixme'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'cat.samyama.llegeixme'
+        minSdk 26
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('BUILD_NUM') ?: '1')
+        versionName '1.3'
+    }
+
+    signingConfigs {
+        rel {
+            storeFile file('llegeixme.keystore')
+            storePassword 'llegeixme'
+            keyAlias 'llegeixme'
+            keyPassword 'llegeixme'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.rel
+        }
+        debug {
+            signingConfig signingConfigs.rel
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

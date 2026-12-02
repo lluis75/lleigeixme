@@ -449,18 +449,19 @@ const P={
 };
 
 /* ---------- veus (motor del dispositiu) ---------- */
-const hasTTS='speechSynthesis' in window;
+const NT=window.AndroidTTS||null;const NATIVE=!!NT;let NTL=null;
+const hasTTS=NATIVE||'speechSynthesis' in window;
 let V=[];
 const normLang=l=>String(l||'').toLowerCase().replace('_','-');
 const langOf=v=>normLang(v.lang).split('-')[0];
 let DN=null;try{DN=new Intl.DisplayNames(['ca'],{type:'language'})}catch(e){}
 const langName=l=>{try{const n=DN&&DN.of(l);return n?n[0].toUpperCase()+n.slice(1):l}catch(e){return l}};
 function voiceName(v){const m=/^([a-z]{2,3})-([a-z]{2,3})-x-([a-z0-9]+)-(local|network)$/i.exec(v.name);if(m)return 'Veu '+m[3].toUpperCase();return v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s*\(.*\)\s*$/,'').replace(/\s+Online$/i,'')||v.name}
-function voiceTags(v){const t=[];if(/network|online|natural|neural/i.test(v.name)||v.localService===false)t.push('Xarxa');else t.push('Sense connexió');if(/natural|neural|enhanced|premium/i.test(v.name))t.push('Natural');return t}
+function voiceTags(v){const t=[];if(NATIVE&&v.q>=400)t.push('Alta qualitat');if(/network|online|natural|neural/i.test(v.name)||v.localService===false)t.push('Xarxa');else t.push('Sense connexió');if(/natural|neural|enhanced|premium/i.test(v.name))t.push('Natural');return t}
 const LANGTAG={ca:'ca-ES',es:'es-ES',en:'en-US',fr:'fr-FR',it:'it-IT',pt:'pt-PT',de:'de-DE'};
 let vTries=0;
-function loadVoices(){if(!hasTTS)return;V=speechSynthesis.getVoices().slice();if(V.length<2&&vTries<25){vTries++;setTimeout(loadVoices,300)}if(R){R.voice=pickVoice(R.meta);uiVoice()}if($('#vSet').classList.contains('on'))renderSettings()}
-if(hasTTS){loadVoices();speechSynthesis.addEventListener?speechSynthesis.addEventListener('voiceschanged',loadVoices):(speechSynthesis.onvoiceschanged=loadVoices)}
+function loadVoices(){if(!hasTTS)return;if(NATIVE){try{V=JSON.parse(NT.voices()||'[]').map(v=>({name:v.name,voiceURI:v.name,lang:v.lang,localService:!v.net,default:false,q:v.q}))}catch(e){V=[]}}else V=speechSynthesis.getVoices().slice();if(V.length<2&&vTries<25){vTries++;setTimeout(loadVoices,300)}if(R){R.voice=pickVoice(R.meta);uiVoice()}if($('#vSet').classList.contains('on'))renderSettings()}
+if(NATIVE)loadVoices();else if(hasTTS){loadVoices();speechSynthesis.addEventListener?speechSynthesis.addEventListener('voiceschanged',loadVoices):(speechSynthesis.onvoiceschanged=loadVoices)}
 function pickVoice(meta){if(!V.length)return null;const uri=meta&&meta.voice||S.voices[meta&&meta.lang];let v=uri&&V.find(x=>x.voiceURI===uri);if(v)return v;const L=meta&&meta.lang||'ca';const same=V.filter(x=>langOf(x)===L);return same.find(x=>x.default)||same.find(x=>/local/i.test(x.name))||same[0]||V.find(x=>x.default)||V[0]}
 const SAMPLE={ca:'Hola! Sóc la veu que et llegirà aquest llibre.',es:'¡Hola! Soy la voz que te leerá este libro.',en:'Hi! I am the voice that will read this book to you.',fr:'Bonjour ! Je suis la voix qui va te lire ce livre.',it:'Ciao! Sono la voce che ti leggerà questo libro.',pt:'Olá! Sou a voz que vai ler este livro para ti.',de:'Hallo! Ich bin die Stimme, die dir dieses Buch vorliest.'};
 function detectLang(chunks){let txt=' ';for(const c of chunks){txt+=c.t.toLowerCase()+' ';if(txt.length>20000)break}
@@ -578,11 +579,11 @@ async function renderSettings(){const langs=[...new Set(V.map(langOf))].sort((a,
    ${S.azKey?['ca','es','en'].map(l=>`<button class="row" data-azv="${l}"><span class="rt"><b>${esc(langName(l))}</b><small>Veu per als llibres en aquest idioma</small></span><span class="val">${esc(azVoiceFor(l).split('-')[2].replace(/Multilingual|Neural/g,''))}</span></button>`).join(''):''}
    <button class="row" data-act="azclear"><span class="rt"><b>Esborra l'àudio desat</b><small>Allibera espai; es tornarà a generar si cal</small></span></button></div>
    <details class="note" style="margin:-6px 0 18px"${S.azKey?'':' open'}><summary>Com aconseguir la clau gratis (5 minuts)</summary><ol><li>Entra a <b>portal.azure.com</b> i crea un compte de Microsoft Azure (demana targeta per verificar, però el pla gratuït no cobra res).</li><li>Busca <b>Speech services</b> › <b>Crear</b>.</li><li>Regió: <b>West Europe</b>. Plan de tarifa: <b>Free F0</b> (500.000 caràcters al mes, unes 8 hores d'escolta). Si te'l passes, simplement s'atura fins al mes següent.</li><li>Quan estigui creat, ves a <b>Claves y punto de conexión</b> i copia la <b>CLAVE 1</b>.</li><li>Enganxa-la aquí, tria la mateixa regió i toca «Desa i comprova».</li></ol></details>`:`<div class="gt">Veus del mòbil</div><div class="grp">${hasTTS?(main.length?main.map(l=>{const v=pickVoice({lang:l});return`<button class="row" data-voices="${esc(l)}"><span class="rt"><b>${esc(langName(l))}</b><small>Veu per als llibres en aquest idioma</small></span><span class="val">${esc(v?voiceName(v):'—')}</span></button>`}).join(''):`<div class="row"><span class="rt"><b>Carregant les veus…</b><small>Si no n'apareix cap, instal·la les veus de Google: Ajustos del mòbil › Accessibilitat › Síntesi de veu.</small></span></div>`):`<div class="row"><span class="rt"><b>Aquest navegador no pot llegir en veu alta</b><small>Obre l'app amb Chrome.</small></span></div>`}</div>
-  ${hasTTS?`<div class="note" style="margin:-8px 0 18px">Veus detectades al mòbil: <b>${V.length}</b>${V.length?' · '+esc([...new Set(V.map(langOf))].map(langName).join(', ')):''}</div>`:''}<div class="note" style="margin:-8px 0 18px">Les veus del mòbil s'aturen quan bloqueges la pantalla. Amb les <b>veus naturals</b> la lectura continua sonant.</div>`}
+  ${hasTTS?`<div class="note" style="margin:-8px 0 18px">Veus detectades al mòbil: <b>${V.length}</b>${V.length?' · '+esc([...new Set(V.map(langOf))].map(langName).join(', ')):''}</div>`:''}${NATIVE?`<div class="grp"><button class="row" data-act="battery"><span class="rt"><b>Lectura en segon pla</b><small>${NT.batteryOk()?'Activada: la bateria no aturarà la lectura':'Toca per evitar que el mòbil aturi la lectura'}</small></span><span class="val">${NT.batteryOk()?'✓':'›'}</span></button></div>`:`<div class="note" style="margin:-8px 0 18px">Les veus del mòbil s'aturen quan bloqueges la pantalla. Amb les <b>veus naturals</b> la lectura continua sonant.</div>`}`}
   <div class="gt">Lectura</div><div class="grp">
    <button class="row" data-act="speed"><span class="rt"><b>Velocitat</b><small>${S.autoOn?'Augmenta sola cada '+S.autoEvery+' paraules':'Fixa'}</small></span><span class="val">${S.rate.toFixed(1)}×</span></button>
    <button class="row" data-act="look"><span class="rt"><b>Text i aparença</b><small>Lletra, mida i tema</small></span><span class="val">${S.fs}px</span></button>
-   <label class="row"><span class="rt"><b>Continua amb la pantalla apagada</b><small>Mostra els controls a la pantalla de bloqueig (experimental)</small></span>${sw('sKeep',S.keepAlive)}</label>
+   ${NATIVE?'':`<label class="row"><span class="rt"><b>Continua amb la pantalla apagada</b><small>Mostra els controls a la pantalla de bloqueig (experimental)</small></span>${sw('sKeep',S.keepAlive)}</label>`}
    <label class="row"><span class="rt"><b>Mantén la pantalla encesa</b><small>Mentre llegeix amb el lector obert</small></span>${sw('sWake',S.wake)}</label>
   </div>
   <div class="gt">Dades</div><div class="grp">
@@ -590,11 +591,11 @@ async function renderSettings(){const langs=[...new Set(V.map(langOf))].sort((a,
    ${deferredInstall?'<button class="row" data-act="install"><span class="rt"><b>Instal·la l\'app</b><small>Afegeix-la a la pantalla d\'inici</small></span></button>':''}
    <button class="row" data-act="wipe"><span class="rt"><b style="color:#ef5a4c">Esborra tota la biblioteca</b></span></button>
   </div>
-  <p class="foot">Llegeix-me 1.0 · Els teus llibres no surten del dispositiu</p>`;
+  <p class="foot">Llegeix-me 1.3${NATIVE?' · app Android':''} · Els teus llibres no surten del dispositiu</p>`;
   $$('#engSeg button').forEach(b=>b.onclick=()=>{if(S.engine===b.dataset.v)return;pause();AZ.reset();S.engine=b.dataset.v;saveS();uiVoice();renderSettings()});
   if($('#azT'))$('#azT').onclick=async()=>{S.azKey=$('#azK').value.trim();S.azRegion=$('#azR').value;saveS();const m=$('#azM');if(!S.azKey){m.textContent='Enganxa primer la clau';m.className='bad';return}m.textContent='Comprovant…';m.className='';try{const L=await azList(true);m.textContent=`Connectat ✓ · ${L.filter(v=>/^ca-/.test(v.l)).length} veus en català, ${L.length} en total`;m.className='ok';setTimeout(renderSettings,1400)}catch(e){m.textContent=e.message;m.className='bad'}};
   $$('[data-azv]').forEach(b=>b.onclick=()=>azVoiceSheet(b.dataset.azv));
-  $('#sKeep').onchange=e=>{S.keepAlive=e.target.checked;saveS();if(!S.keepAlive)keep.pause()};
+  if($('#sKeep'))$('#sKeep').onchange=e=>{S.keepAlive=e.target.checked;saveS();if(!S.keepAlive)keep.pause()};
   $('#sWake').onchange=e=>{S.wake=e.target.checked;saveS();wake()}}
 function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v'+v[0].toUpperCase()+v.slice(1)));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='lib')renderLib();if(v==='set')renderSettings();if(v==='home')renderHome();window.scrollTo(0,0)}
 function refresh(){renderHome();if($('#vLib').classList.contains('on'))renderLib();if($('#vSet').classList.contains('on'))renderSettings();uiMini()}
@@ -634,8 +635,8 @@ function uiRate(){$('#rRate').textContent=S.rate.toFixed(1)+'×'}
 function uiMini(){const m=$('#mini');const show=!!R&&!readerOn;m.hidden=!show;document.body.classList.toggle('hasmini',show);if(R){$('#mCov').innerHTML=coverHTML(R.meta);$('#mT').textContent=R.meta.title;uiPos()}uiPlay()}
 
 /* ---------- reproducció ---------- */
-function play(){if(!R)return;if(S.engine==='azure'){if(!S.azKey){toast('Afegeix la clau d\'Azure a Ajustos › Motor de veu');return}TTS.playing=true;uiPlay();wake();media();AZ.start(R.idx);return}if(!hasTTS){toast('Aquest navegador no pot llegir en veu alta. Obre-ho amb Chrome.');return}if(!V.length)loadVoices();TTS.playing=true;R.voice=R.voice||pickVoice(R.meta);uiPlay();keep.play();wake();media();speak(R.idx)}
-function pause(){TTS.playing=false;TTS.token++;clearTimers();AZ.stop();loading(false);try{speechSynthesis.cancel()}catch(e){}keep.pause();uiPlay();wake();if(R)saveMeta(R.meta,1)}
+function play(){if(!R)return;if(S.engine==='azure'){if(!S.azKey){toast('Afegeix la clau d\'Azure a Ajustos › Motor de veu');return}TTS.playing=true;uiPlay();wake();media();AZ.start(R.idx);return}if(NATIVE){ntPlay(R.idx);return}if(!hasTTS){toast('Aquest navegador no pot llegir en veu alta. Obre-ho amb Chrome.');return}if(!V.length)loadVoices();TTS.playing=true;R.voice=R.voice||pickVoice(R.meta);uiPlay();keep.play();wake();media();speak(R.idx)}
+function pause(){if(NATIVE&&S.engine!=='azure'){try{NT.pause()}catch(e){}}TTS.playing=false;TTS.token++;clearTimers();AZ.stop();loading(false);try{speechSynthesis.cancel()}catch(e){}keep.pause();uiPlay();wake();if(R)saveMeta(R.meta,1)}
 function stop(){if(TTS.playing)pause()}
 const toggle=()=>TTS.playing?pause():play();
 function clearTimers(){clearInterval(TTS.est);clearTimeout(TTS.wd);clearTimeout(TTS.st)}
@@ -656,12 +657,14 @@ function voiceFail(i,code){TTS.fails=0;pause();setCurrent(i,true);const v=R&&R.v
   $('#vfA',sh).onclick=()=>voiceSheet();$('#vfB',sh).onclick=()=>{closeSheet();setTimeout(play,250)};$('#vfC',sh).onclick=()=>{closeSheet();closeReader();go('set')}}
 function next(i){clearTimers();R.autoW+=R.w[i];autoSpeed();if(sleepHit(i))return;speak(i+1)}
 function startEstimate(t,dur){clearInterval(TTS.est);const t0=performance.now(),len=t.length;TTS.est=setInterval(()=>{const f=(performance.now()-t0)/dur;if(f>=1){clearInterval(TTS.est);return}hlWord(f*len)},70)}
-function restartIfPlaying(){if(S.engine==='azure'){if(AZ.a)AZ.a.playbackRate=S.rate;return}if(TTS.playing)speak(R.idx)}
-function restartVoice(){if(!TTS.playing||!R)return;if(S.engine==='azure')AZ.start(R.idx);else speak(R.idx)}
+function restartIfPlaying(){if(S.engine==='azure'){if(AZ.a)AZ.a.playbackRate=S.rate;return}if(NATIVE){if(!R)return;if(R.voice)NT.setVoice(R.voice.name,false);NT.setRate(S.rate,false);if(TTS.playing)NT.play(R.idx);return}if(TTS.playing)speak(R.idx)}
+function restartVoice(){if(!TTS.playing||!R)return;if(S.engine==='azure')AZ.start(R.idx);else if(NATIVE)restartIfPlaying();else speak(R.idx)}
+function ntPlay(i){if(!R.voice&&V.length)R.voice=pickVoice(R.meta);if(NTL!==R.meta.id){NT.load(JSON.stringify({id:R.meta.id,title:R.meta.title,author:R.meta.author||'',texts:R.chunks.map(c=>c.t)}));NTL=R.meta.id}if(R.voice)NT.setVoice(R.voice.name,false);NT.setRate(S.rate,false);TTS.playing=true;uiPlay();NT.play(i);ntSleep()}
+function ntSleep(){if(!NATIVE||!R)return;try{NT.sleep(sleep&&sleep.until?Math.max(1,Math.round((sleep.until-Date.now())/60000)):0);NT.stopAt(sleep&&sleep.end?R.chunks.findIndex((c,k)=>k>R.idx&&c.p!==sleep.p):-1)}catch(e){}}
 function loading(on){$('#rPlay').classList.toggle('load',on);$('#mPlay').classList.toggle('load',on)}
 function skip(sec){if(!R)return;const target=Math.max(1,Math.round(Math.abs(sec)/60*WPM*S.rate));let i=R.idx,acc=0;if(sec<0){while(i>0&&acc<target){i--;acc+=R.w[i]}}else{acc=R.w[i];while(i<R.chunks.length-1&&acc<target){i++;acc+=R.w[i]}if(i===R.idx&&i<R.chunks.length-1)i++}seek(i)}
-function seek(i){if(!R)return;setCurrent(i,true);if(TTS.playing){if(S.engine==='azure')AZ.start(R.idx);else speak(R.idx)}}
-function setRate(v,silent){S.rate=r1(clamp(v,.5,3));saveS();uiRate();uiPos();if(AZ.a)AZ.a.playbackRate=S.rate;if(!silent)restartIfPlaying()}
+function seek(i){if(!R)return;setCurrent(i,true);if(TTS.playing){if(S.engine==='azure')AZ.start(R.idx);else if(NATIVE)NT.play(R.idx);else speak(R.idx)}}
+function setRate(v,silent){S.rate=r1(clamp(v,.5,3));saveS();uiRate();uiPos();if(AZ.a)AZ.a.playbackRate=S.rate;if(NATIVE){try{NT.setRate(S.rate,false)}catch(e){}}if(!silent)restartIfPlaying()}
 function autoSpeed(){if(!S.autoOn||R.autoW<S.autoEvery)return;R.autoW=0;if(S.rate<S.autoMax-.001){setRate(Math.min(S.autoMax,S.rate+.1),true);toast('Velocitat: '+S.rate.toFixed(1)+'×')}}
 
 
@@ -719,7 +722,7 @@ function azVoiceSheet(lang){if(!S.azKey){toast('Primer afegeix la clau d\'Azure 
 /* temporitzador */
 let sleep=null,sleepTick=0;
 function sleepLabel(){if(!sleep)return'';if(sleep.end)return 'final '+(R?R.meta.pageLabel.toLowerCase():'');return Math.max(0,Math.ceil((sleep.until-Date.now())/60000))+' min'}
-function setSleep(v){clearInterval(sleepTick);sleep=null;if(v==='end'&&R)sleep={end:true,p:R.chunks[R.idx].p};else if(v>0){sleep={until:Date.now()+v*60000};sleepTick=setInterval(()=>{if(!sleep){clearInterval(sleepTick);return}if(Date.now()>=sleep.until){sleep=null;clearInterval(sleepTick);if(TTS.playing){pause();toast('Temporitzador: lectura aturada')}}uiPos()},15000)}uiPos()}
+function setSleep(v){clearInterval(sleepTick);sleep=null;if(v==='end'&&R)sleep={end:true,p:R.chunks[R.idx].p};else if(v>0){sleep={until:Date.now()+v*60000};sleepTick=setInterval(()=>{if(!sleep){clearInterval(sleepTick);return}if(Date.now()>=sleep.until){sleep=null;clearInterval(sleepTick);if(TTS.playing){pause();toast('Temporitzador: lectura aturada')}}uiPos()},15000)}ntSleep();uiPos()}
 function sleepHit(i){if(sleep&&sleep.end&&R.chunks[i+1]&&R.chunks[i+1].p!==sleep.p){sleep=null;setCurrent(i+1);pause();toast('Temporitzador: final de '+R.meta.pageLabel.toLowerCase());return true}return false}
 
 /* pàgina original del PDF */
@@ -737,7 +740,7 @@ const keep={a:null,url:null,
   make(){const sr=8000,n=sr*2,b=new ArrayBuffer(44+n*2),d=new DataView(b);const ws=(o,s)=>{for(let k=0;k<s.length;k++)d.setUint8(o+k,s.charCodeAt(k))};ws(0,'RIFF');d.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,sr,true);d.setUint32(28,sr*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);ws(36,'data');d.setUint32(40,n*2,true);this.url=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));this.a=new Audio(this.url);this.a.loop=true},
   play(){if(!S.keepAlive)return;try{if(!this.a)this.make();const p=this.a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}},
   pause(){try{this.a&&this.a.pause()}catch(e){}}};
-function media(){if(!('mediaSession' in navigator)||!R)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:R.meta.title,artist:R.meta.author||'Llegeix-me',album:'Llegeix-me',artwork:R.meta.cover?[{src:R.meta.cover,sizes:'240x360',type:'image/jpeg'}]:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+function media(){if(NATIVE||!('mediaSession' in navigator)||!R)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:R.meta.title,artist:R.meta.author||'Llegeix-me',album:'Llegeix-me',artwork:R.meta.cover?[{src:R.meta.cover,sizes:'240x360',type:'image/jpeg'}]:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
   const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};h('play',play);h('pause',pause);h('stop',pause);h('seekbackward',()=>skip(-10));h('seekforward',()=>skip(10));h('previoustrack',()=>skip(-10));h('nexttrack',()=>skip(10))}catch(e){}}
 let wl=null;async function wake(){const want=S.wake&&readerOn&&TTS.playing;try{if(want&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!want&&wl){await wl.release();wl=null}}catch(e){wl=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
@@ -755,14 +758,14 @@ function speedSheet(){const sh=sheet(`<h3>Velocitat</h3><div class="spd"><div cl
   sheetOnClose=()=>{if($('#vSet').classList.contains('on'))renderSettings()};upd()}
 function voiceSheet(lang,global){if(!hasTTS){toast('Aquest navegador no té veus');return}if(!V.length)loadVoices();const cur=global?pickVoice({lang}):R&&R.voice;let L=lang||(cur?langOf(cur):'ca');
   const langs=[...new Set(V.map(langOf))].sort((a,b)=>{const o=[R&&R.meta.lang,'ca','es','en','fr'];return(o.indexOf(a)+1||99)-(o.indexOf(b)+1||99)||langName(a).localeCompare(langName(b),'ca')});
-  const sh=sheet(`<h3>${global?'Veu en '+esc(langName(lang).toLowerCase()):'Veu de lectura'}</h3>${global?'':`<div class="vtabs" id="vt"></div>`}<div id="vl"></div>${langs.length&&langs.every(l=>l==='en')?`<div class="note" style="color:var(--ink)"><b>El mòbil només ofereix veus en anglès.</b> Cal canviar el motor de veu (mira a sota) i tornar a obrir l'app.</div>`:''}<div class="note">A Android: Ajustos › Gestió general (o Accessibilitat) › Sortida de text a veu › tria <b>Serveis de veu de Google</b> com a motor preferit › ⚙️ › Instal·la dades de veu › Català i Espanyol. Després tanca i torna a obrir l'app.</div>`);
+  const sh=sheet(`<h3>${global?'Veu en '+esc(langName(lang).toLowerCase()):'Veu de lectura'}</h3>${global?'':`<div class="vtabs" id="vt"></div>`}<div id="vl"></div>${langs.length&&langs.every(l=>l==='en')?`<div class="note" style="color:var(--ink)"><b>El mòbil només ofereix veus en anglès.</b> Cal canviar el motor de veu (mira a sota) i tornar a obrir l'app.</div>`:''}${NATIVE?`<button class="opt" id="ttsSet">${P.speak}<span class="rt">Ajustos de veu del mòbil<small>Per descarregar més veus de Google</small></span></button>`:''}<div class="note">A Android: Ajustos › Gestió general (o Accessibilitat) › Sortida de text a veu › tria <b>Serveis de veu de Google</b> com a motor preferit › ⚙️ › Instal·la dades de veu › Català i Espanyol. Després tanca i torna a obrir l'app.</div>`);
   const draw=()=>{if(!global)$('#vt',sh).innerHTML=langs.map(l=>`<button class="chip${l===L?' on':''}" data-l="${esc(l)}">${esc(langName(l))}</button>`).join('');
     const vs=V.filter(v=>langOf(v)===L);const selURI=(global?pickVoice({lang}):R&&R.voice||{}).voiceURI;
     $('#vl',sh).innerHTML=vs.length?vs.map((v,k)=>`<div class="vrow"><button class="vpick${v.voiceURI===selURI?' on':''}" data-k="${k}"><span class="vav">${esc(normLang(v.lang).split('-')[1]?.toUpperCase()||L.toUpperCase())}</span><span class="rt"><b>${esc(voiceName(v))}</b><small>${esc(langName(normLang(v.lang)))}${voiceTags(v).map(t=>`<span class="tg">${t}</span>`).join('')}</small></span>${v.voiceURI===selURI?P.check:''}</button><button class="ib" data-pv="${k}" aria-label="Escolta-la">${P.speak}</button></div>`).join(''):'<p class="none">No hi ha veus en aquest idioma.</p>';
     $$('[data-l]',sh).forEach(b=>b.onclick=()=>{L=b.dataset.l;draw()});
     $$('.vpick',sh).forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.k];if(global){S.voices[lang]=v.voiceURI;saveS();if(R&&R.meta.lang===lang&&!R.meta.voice){R.voice=v;uiVoice();restartIfPlaying()}}else{R.voice=v;R.meta.voice=v.voiceURI;S.voices[langOf(v)]=v.voiceURI;if(langOf(v)!==R.meta.lang)R.meta.lang=langOf(v);saveS();saveMeta(R.meta,1);uiVoice();restartIfPlaying()}draw()});
-    $$('[data-pv]',sh).forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.pv];if(TTS.playing)pause();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAMPLE[langOf(v)]||SAMPLE.en);u.voice=v;u.lang=v.lang;u.rate=S.rate;speechSynthesis.speak(u)})};
-  draw();sheetOnClose=()=>{if($('#vSet').classList.contains('on'))renderSettings()}}
+    $$('[data-pv]',sh).forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.pv];if(TTS.playing)pause();if(NATIVE){NT.preview(v.name,SAMPLE[langOf(v)]||SAMPLE.en,S.rate);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAMPLE[langOf(v)]||SAMPLE.en);u.voice=v;u.lang=v.lang;u.rate=S.rate;speechSynthesis.speak(u)})};
+  draw();if($('#ttsSet',sh))$('#ttsSet',sh).onclick=()=>NT.openTtsSettings();sheetOnClose=()=>{if($('#vSet').classList.contains('on'))renderSettings()}}
 function lookSheet(){const sh=sheet(`<h3>Lectura</h3>
   <div class="gt" style="margin-top:0">Mida de la lletra</div><div class="spn" style="margin:4px 0 14px"><button id="fM" aria-label="Més petita">A−</button><b id="fV" style="font-size:34px"></b><button id="fP" aria-label="Més gran">A+</button></div>
   <div class="gt">Tipus de lletra</div><div class="seg" id="fF"><button data-v="1" style="font-family:Literata,serif">Serif</button><button data-v="0">Sans</button></div>
@@ -836,7 +839,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
   if(t.dataset.filter){S.filter=t.dataset.filter;saveS();renderLib();return}
   if(t.dataset.voices){voiceSheet(t.dataset.voices,true);return}
   const a=t.dataset.act;if(t.closest('.sheet')&&['file','cam','img'].includes(a))closeSheet();
-  if(a==='file')$('#fFile').click();else if(a==='cam')$('#fCam').click();else if(a==='img')$('#fImg').click();else if(a==='paste')pasteSheet();else if(a==='addsheet')addSheet();else if(a==='speed')speedSheet();else if(a==='look')lookSheet();else if(a==='sort')sortSheet();else if(a==='wipe')wipeSheet();else if(a==='install')doInstall();else if(a==='azclear'){AZ.reset();DB.clearStore('audio').then(()=>toast('Àudio esborrat'))}
+  if(a==='file')$('#fFile').click();else if(a==='cam')$('#fCam').click();else if(a==='img')$('#fImg').click();else if(a==='paste')pasteSheet();else if(a==='addsheet')addSheet();else if(a==='speed')speedSheet();else if(a==='look')lookSheet();else if(a==='sort')sortSheet();else if(a==='wipe')wipeSheet();else if(a==='install')doInstall();else if(a==='battery'){NT.openBattery()}else if(a==='azclear'){AZ.reset();DB.clearStore('audio').then(()=>toast('Àudio esborrat'))}
   else if(a==='sample'){saveBook({...fromText(SAMPLE_TEXT,true),title:'Benvinguda a Llegeix-me',format:'sample'}).then(m=>{refresh();openBook(m.id,true)})}});
 $('#fFile').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#fCam').onchange=e=>{importFiles(e.target.files,true);e.target.value=''};
@@ -860,11 +863,26 @@ $('#instBtn').onclick=doInstall;
 window.addEventListener('pagehide',()=>{if(R)DB.put('books',R.meta).catch(()=>{});try{speechSynthesis.cancel()}catch(e){}});
 window.addEventListener('resize',()=>{if(R&&R.orig)renderOrig(true)});
 
+/* ---------- app Android: avisos del motor natiu ---------- */
+window.__nt={
+  onReady(){loadVoices()},
+  onIdx(id,i){if(!R||R.meta.id!==id||S.engine==='azure')return;if(i!==R.idx){R.autoW+=R.w[R.idx]||0;autoSpeed()}setCurrent(i)},
+  onWord(id,i,c){if(R&&R.meta.id===id&&i===R.idx&&!document.hidden)hlWord(c)},
+  onState(p){if(S.engine==='azure')return;TTS.playing=!!p;uiPlay();if(!p&&R)saveMeta(R.meta,1)},
+  onEnd(){TTS.playing=false;uiPlay();toast('Has arribat al final')},
+  onSleep(){sleep=null;clearInterval(sleepTick);TTS.playing=false;uiPlay();uiPos();toast('Temporitzador: lectura aturada')},
+  onError(m){TTS.playing=false;uiPlay();toast(m)},
+  sync(){if(!R||S.engine==='azure')return;try{const st=JSON.parse(NT.state());if(st.id===R.meta.id){if(st.idx!==R.idx)setCurrent(st.idx,true);TTS.playing=!!st.playing;uiPlay()}}catch(e){}},
+  shared(){ntShared()}};
+async function ntShared(){if(!NATIVE)return;try{const L=JSON.parse(NT.shared()||'[]');if(!L.length)return;NT.clearShared();const files=[];for(const f of L){const r=await fetch('/__shared/'+f.i);if(!r.ok)continue;files.push(new File([await r.blob()],f.name,{type:f.type||r.headers.get('content-type')||''}))}if(files.length)await importFiles(files)}catch(e){console.error(e);toast('No s\'ha pogut obrir l\'arxiu compartit')}}
+document.addEventListener('visibilitychange',()=>{if(NATIVE&&document.visibilityState==='visible')window.__nt.sync()});
+
 /* ---------- arrencada ---------- */
 async function inbox(){if(!/[?&]share=/.test(location.search)||!('caches' in window))return;try{const c=await caches.open('share-inbox');const keys=await c.keys();const files=[];for(const k of keys){const r=await c.match(k);const name=decodeURIComponent(k.url.split('/').pop());files.push(new File([await r.blob()],name,{type:r.headers.get('content-type')||''}));await c.delete(k)}history.replaceState(null,'',location.pathname);if(files.length)await importFiles(files)}catch(e){console.error(e)}}
 (async()=>{applyLook();await DB.open();try{books=await DB.all()||[]}catch(e){books=[]}renderHome();uiMini();uiPlay();
-  if('serviceWorker' in navigator&&location.protocol==='https:'){try{await navigator.serviceWorker.register('sw.js')}catch(e){}}
-  inbox();
+  if(NATIVE){try{const st=JSON.parse(NT.state());if(st.id&&books.some(b=>b.id===st.id)&&st.playing){await openBook(st.id);NTL=st.n===R.chunks.length?st.id:null;setCurrent(st.idx,true);TTS.playing=true;uiPlay()}}catch(e){}ntShared()}
+  else if('serviceWorker' in navigator&&location.protocol==='https:'){try{await navigator.serviceWorker.register('sw.js')}catch(e){}}
+  if(!NATIVE)inbox();
   if(!DB.db)toast('Mode de prova: la biblioteca no es desarà en aquest navegador')})();
 }
 </script>
