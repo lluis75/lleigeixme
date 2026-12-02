@@ -210,7 +210,8 @@ public class Lector implements TextToSpeech.OnInitListener {
 
     void play(int i) {
         if (!ready) {
-            pending = () -> play(i);
+            final int want = i;
+            pending = () -> play(want);
             return;
         }
         if (texts.isEmpty()) return;
