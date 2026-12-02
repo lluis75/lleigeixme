@@ -158,6 +158,14 @@ body.hasmini .fab{bottom:calc(158px + var(--sab))}
 .mprog i{display:block;height:100%;background:var(--acc);width:0}
 .playb{width:64px;height:64px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;box-shadow:0 8px 22px rgba(255,106,61,.35);flex:none;transition:transform .12s}
 .playb:active{transform:scale(.93)}
+.playb{position:relative}
+.playb.load::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid transparent;border-top-color:var(--acc);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+details.note summary{cursor:pointer;color:var(--ink);font-weight:600}
+details.note ol{margin:8px 0 0;padding-left:20px}details.note li{margin:4px 0}
+.azbox{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.azbox .field{margin:0}
+.ok{color:#3fb37f}.bad{color:#ef5a4c}
 .playb .ic{width:30px;height:30px}
 .playb.sm{width:44px;height:44px;box-shadow:none}
 .playb.sm .ic{width:22px;height:22px}
@@ -391,18 +399,20 @@ async function pdfLib(){await lib('pdf');const L=window.pdfjsLib;L.GlobalWorkerO
 
 /* ---------- ajustos ---------- */
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('llm.'+k));localStorage.setItem('llm.'+k,JSON.stringify(v))}catch(e){return null}}
-const S=Object.assign({theme:'dark',rate:1,fs:19,serif:true,lh:1.72,voices:{},autoOn:false,autoEvery:500,autoMax:2.5,keepAlive:true,wake:false,filter:'all',sort:'recent'},ls('S')||{});
+const S=Object.assign({theme:'dark',rate:1,fs:19,serif:true,lh:1.72,voices:{},autoOn:false,autoEvery:500,autoMax:2.5,keepAlive:true,wake:false,filter:'all',sort:'recent',engine:'device',azKey:'',azRegion:'westeurope',azVoice:{}},ls('S')||{});
 const saveS=()=>ls('S',S);
 
 /* ---------- base de dades ---------- */
-const DB={db:null,mem:{books:new Map(),texts:new Map(),files:new Map()},
-  async open(){try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open('llegeixme',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('books',{keyPath:'id'});d.createObjectStore('texts');d.createObjectStore('files')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.db=null}},
+const DB={db:null,mem:{books:new Map(),texts:new Map(),files:new Map(),audio:new Map()},
+  async open(){try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open('llegeixme',2);r.onupgradeneeded=()=>{const d=r.result;const has=n=>d.objectStoreNames.contains(n);if(!has('books'))d.createObjectStore('books',{keyPath:'id'});for(const n of ['texts','files','audio'])if(!has(n))d.createObjectStore(n)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.db=null}},
   req(store,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(store,mode);const q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error||new Error('Error de base de dades'))})},
   async all(){if(!this.db)return[...this.mem.books.values()];return this.req('books','readonly',s=>s.getAll())},
   async get(st,k){if(!this.db)return this.mem[st].get(k);return this.req(st,'readonly',s=>s.get(k))},
   async put(st,v,k){if(!this.db){this.mem[st].set(k??v.id,v);return}return this.req(st,'readwrite',s=>k===undefined?s.put(v):s.put(v,k))},
   async del(st,k){if(!this.db){this.mem[st].delete(k);return}return this.req(st,'readwrite',s=>s.delete(k))},
-  async clear(){for(const st of ['books','texts','files']){if(!this.db)this.mem[st].clear();else await this.req(st,'readwrite',s=>s.clear())}}
+  async delPrefix(st,pre){if(!this.db){for(const k of [...this.mem[st].keys()])if(String(k).startsWith(pre))this.mem[st].delete(k);return}return this.req(st,'readwrite',s=>s.delete(IDBKeyRange.bound(pre,pre+'\uffff')))},
+  async clearStore(st){if(!this.db)return this.mem[st].clear();return this.req(st,'readwrite',s=>s.clear())},
+  async clear(){for(const st of ['books','texts','files','audio']){if(!this.db)this.mem[st].clear();else await this.req(st,'readwrite',s=>s.clear())}}
 };
 let books=[];
 let R=null,readerOn=false;
@@ -563,8 +573,12 @@ async function renderSettings(){const langs=[...new Set(V.map(langOf))].sort((a,
   const main=langs.filter(l=>['ca','es','en','fr','it','pt','de'].includes(l)||books.some(b=>b.lang===l));
   let est='';try{const e=await navigator.storage.estimate();est=(e.usage/1048576).toFixed(1)+' MB'}catch(e){}
   $('#setBody').innerHTML=`
-  <div class="gt">Veus</div><div class="grp">${hasTTS?(main.length?main.map(l=>{const v=pickVoice({lang:l});return`<button class="row" data-voices="${esc(l)}"><span class="rt"><b>${esc(langName(l))}</b><small>Veu per als llibres en aquest idioma</small></span><span class="val">${esc(v?voiceName(v):'—')}</span></button>`}).join(''):`<div class="row"><span class="rt"><b>Carregant les veus…</b><small>Si no n'apareix cap, instal·la les veus de Google: Ajustos del mòbil › Accessibilitat › Síntesi de veu.</small></span></div>`):`<div class="row"><span class="rt"><b>Aquest navegador no pot llegir en veu alta</b><small>Obre l'app amb Chrome.</small></span></div>`}</div>
-  ${hasTTS?`<div class="note" style="margin:-8px 0 18px">Veus detectades al mòbil: <b>${V.length}</b>${V.length?' · '+esc([...new Set(V.map(langOf))].map(langName).join(', ')):''}</div>`:''}<div class="soon"><b>Veus naturals <span class="tag">Properament</span></b><p>Podràs connectar-hi veus d'OpenAI o ElevenLabs amb la teva clau perquè la lectura soni com un audiollibre.</p></div>
+  <div class="gt">Motor de veu</div><div class="seg" id="engSeg" style="margin-bottom:14px"><button data-v="device"${S.engine!=='azure'?' class="on"':''}>Veus del mòbil</button><button data-v="azure"${S.engine==='azure'?' class="on"':''}>Veus naturals</button></div>
+  ${S.engine==='azure'?`<div class="grp"><div class="azbox"><b>Clau d'Azure Speech</b><input class="field" id="azK" type="password" autocomplete="off" placeholder="Enganxa aquí la clau (KEY 1)" value="${esc(S.azKey)}"><select class="field" id="azR">${AZREG.map(([k,l])=>`<option value="${k}"${S.azRegion===k?' selected':''}>${l} (${k})</option>`).join('')}</select><button class="btn pri" id="azT">Desa i comprova</button><small id="azM" style="color:var(--mut)">${S.azKey?'Clau desada en aquest mòbil':'Encara no hi ha cap clau'}</small></div>
+   ${S.azKey?['ca','es','en'].map(l=>`<button class="row" data-azv="${l}"><span class="rt"><b>${esc(langName(l))}</b><small>Veu per als llibres en aquest idioma</small></span><span class="val">${esc(azVoiceFor(l).split('-')[2].replace(/Multilingual|Neural/g,''))}</span></button>`).join(''):''}
+   <button class="row" data-act="azclear"><span class="rt"><b>Esborra l'àudio desat</b><small>Allibera espai; es tornarà a generar si cal</small></span></button></div>
+   <details class="note" style="margin:-6px 0 18px"${S.azKey?'':' open'}><summary>Com aconseguir la clau gratis (5 minuts)</summary><ol><li>Entra a <b>portal.azure.com</b> i crea un compte de Microsoft Azure (demana targeta per verificar, però el pla gratuït no cobra res).</li><li>Busca <b>Speech services</b> › <b>Crear</b>.</li><li>Regió: <b>West Europe</b>. Plan de tarifa: <b>Free F0</b> (500.000 caràcters al mes, unes 8 hores d'escolta). Si te'l passes, simplement s'atura fins al mes següent.</li><li>Quan estigui creat, ves a <b>Claves y punto de conexión</b> i copia la <b>CLAVE 1</b>.</li><li>Enganxa-la aquí, tria la mateixa regió i toca «Desa i comprova».</li></ol></details>`:`<div class="gt">Veus del mòbil</div><div class="grp">${hasTTS?(main.length?main.map(l=>{const v=pickVoice({lang:l});return`<button class="row" data-voices="${esc(l)}"><span class="rt"><b>${esc(langName(l))}</b><small>Veu per als llibres en aquest idioma</small></span><span class="val">${esc(v?voiceName(v):'—')}</span></button>`}).join(''):`<div class="row"><span class="rt"><b>Carregant les veus…</b><small>Si no n'apareix cap, instal·la les veus de Google: Ajustos del mòbil › Accessibilitat › Síntesi de veu.</small></span></div>`):`<div class="row"><span class="rt"><b>Aquest navegador no pot llegir en veu alta</b><small>Obre l'app amb Chrome.</small></span></div>`}</div>
+  ${hasTTS?`<div class="note" style="margin:-8px 0 18px">Veus detectades al mòbil: <b>${V.length}</b>${V.length?' · '+esc([...new Set(V.map(langOf))].map(langName).join(', ')):''}</div>`:''}<div class="note" style="margin:-8px 0 18px">Les veus del mòbil s'aturen quan bloqueges la pantalla. Amb les <b>veus naturals</b> la lectura continua sonant.</div>`}
   <div class="gt">Lectura</div><div class="grp">
    <button class="row" data-act="speed"><span class="rt"><b>Velocitat</b><small>${S.autoOn?'Augmenta sola cada '+S.autoEvery+' paraules':'Fixa'}</small></span><span class="val">${S.rate.toFixed(1)}×</span></button>
    <button class="row" data-act="look"><span class="rt"><b>Text i aparença</b><small>Lletra, mida i tema</small></span><span class="val">${S.fs}px</span></button>
@@ -577,6 +591,9 @@ async function renderSettings(){const langs=[...new Set(V.map(langOf))].sort((a,
    <button class="row" data-act="wipe"><span class="rt"><b style="color:#ef5a4c">Esborra tota la biblioteca</b></span></button>
   </div>
   <p class="foot">Llegeix-me 1.0 · Els teus llibres no surten del dispositiu</p>`;
+  $$('#engSeg button').forEach(b=>b.onclick=()=>{if(S.engine===b.dataset.v)return;pause();AZ.reset();S.engine=b.dataset.v;saveS();uiVoice();renderSettings()});
+  if($('#azT'))$('#azT').onclick=async()=>{S.azKey=$('#azK').value.trim();S.azRegion=$('#azR').value;saveS();const m=$('#azM');if(!S.azKey){m.textContent='Enganxa primer la clau';m.className='bad';return}m.textContent='Comprovant…';m.className='';try{const L=await azList(true);m.textContent=`Connectat ✓ · ${L.filter(v=>/^ca-/.test(v.l)).length} veus en català, ${L.length} en total`;m.className='ok';setTimeout(renderSettings,1400)}catch(e){m.textContent=e.message;m.className='bad'}};
+  $$('[data-azv]').forEach(b=>b.onclick=()=>azVoiceSheet(b.dataset.azv));
   $('#sKeep').onchange=e=>{S.keepAlive=e.target.checked;saveS();if(!S.keepAlive)keep.pause()};
   $('#sWake').onchange=e=>{S.wake=e.target.checked;saveS();wake()}}
 function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v'+v[0].toUpperCase()+v.slice(1)));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='lib')renderLib();if(v==='set')renderSettings();if(v==='home')renderHome();window.scrollTo(0,0)}
@@ -587,7 +604,7 @@ const TTS={playing:false,token:0,u:null,boundary:false,est:0,wd:0};
 async function openBook(id,autoplay,fromStart){const meta=books.find(b=>b.id===id);if(!meta)return;
   if(!R||R.meta.id!==id){stop();const chunks=await DB.get('texts',id);if(!chunks){toast('No s\'ha trobat el text d\'aquest llibre');return}
     const w=chunks.map(c=>wc(c.t));const cw=[0];w.forEach((x,i)=>cw.push(cw[i]+x));
-    R={meta,chunks,w,cw,idx:clamp(meta.pos||0,0,chunks.length-1),orig:false,pdf:null,origPage:0,els:[],follow:true,autoW:0,wIdx:-1};R.voice=pickVoice(meta);renderReader()}
+    AZ.reset();R={meta,chunks,w,cw,idx:clamp(meta.pos||0,0,chunks.length-1),orig:false,pdf:null,origPage:0,els:[],follow:true,autoW:0,wIdx:-1,...buildSegs(chunks)};R.voice=pickVoice(meta);renderReader()}
   if(fromStart)R.idx=0;
   meta.opened=Date.now();saveMeta(meta,1);showReader();setCurrent(R.idx,true);media();uiMini();if(autoplay)play()}
 function renderReader(){const{chunks,meta}=R;const out=[];let lastP=-1,open='';const multi=meta.pages>1;
@@ -612,32 +629,92 @@ function uiPos(){if(!R)return;const{meta,cw,idx,chunks}=R;const total=cw[cw.leng
   $('#rWhere').textContent=(meta.pages>1?`${meta.pageLabel} ${p} de ${meta.pages}`:`${pct(meta)}%`)+(sleep?' · ⏾ '+sleepLabel():'');
   $('#rTime').textContent=`${fmtClock(el)} / ${fmtClock(total)}`;$('#rSub').textContent=`${pct(meta)}% · queden ${fmtDur(total-el)}`;$('#mBar').style.width=pct(meta)+'%';$('#mS').textContent=`${pct(meta)}% · queden ${fmtDur(total-el)}`;$('#rMore').classList.toggle('has',!!sleep)}
 function uiPlay(){const ic=TTS.playing?P.pause:P.play;$('#rPlay').innerHTML=ic;$('#mPlay').innerHTML=ic;$('#rPlay').setAttribute('aria-label',TTS.playing?'Pausa':'Reprodueix');const hp=$('.hero .playb');if(hp&&R&&hp.dataset.play===R.meta.id)hp.innerHTML=ic;try{navigator.mediaSession.playbackState=TTS.playing?'playing':'paused'}catch(e){}}
-function uiVoice(){const v=R&&R.voice;$('#rVoice').textContent=v?langOf(v).toUpperCase():'—'}
+function uiVoice(){if(S.engine==='azure'&&R){const n=azVoiceFor(R.meta.lang).split('-')[2]||'';$('#rVoice').textContent=n.slice(0,2);return}const v=R&&R.voice;$('#rVoice').textContent=v?langOf(v).toUpperCase():'—'}
 function uiRate(){$('#rRate').textContent=S.rate.toFixed(1)+'×'}
 function uiMini(){const m=$('#mini');const show=!!R&&!readerOn;m.hidden=!show;document.body.classList.toggle('hasmini',show);if(R){$('#mCov').innerHTML=coverHTML(R.meta);$('#mT').textContent=R.meta.title;uiPos()}uiPlay()}
 
 /* ---------- reproducció ---------- */
-function play(){if(!R)return;if(!hasTTS){toast('Aquest navegador no pot llegir en veu alta. Obre-ho amb Chrome.');return}if(!V.length)loadVoices();TTS.playing=true;R.voice=R.voice||pickVoice(R.meta);uiPlay();keep.play();wake();media();speak(R.idx)}
-function pause(){TTS.playing=false;TTS.token++;clearTimers();try{speechSynthesis.cancel()}catch(e){}keep.pause();uiPlay();wake();if(R)saveMeta(R.meta,1)}
+function play(){if(!R)return;if(S.engine==='azure'){if(!S.azKey){toast('Afegeix la clau d\'Azure a Ajustos › Motor de veu');return}TTS.playing=true;uiPlay();wake();media();AZ.start(R.idx);return}if(!hasTTS){toast('Aquest navegador no pot llegir en veu alta. Obre-ho amb Chrome.');return}if(!V.length)loadVoices();TTS.playing=true;R.voice=R.voice||pickVoice(R.meta);uiPlay();keep.play();wake();media();speak(R.idx)}
+function pause(){TTS.playing=false;TTS.token++;clearTimers();AZ.stop();loading(false);try{speechSynthesis.cancel()}catch(e){}keep.pause();uiPlay();wake();if(R)saveMeta(R.meta,1)}
 function stop(){if(TTS.playing)pause()}
 const toggle=()=>TTS.playing?pause():play();
 function clearTimers(){clearInterval(TTS.est);clearTimeout(TTS.wd);clearTimeout(TTS.st)}
 function speak(i){if(!R||!TTS.playing)return;clearTimers();if(i>=R.chunks.length){pause();setCurrent(R.chunks.length-1);toast('Has arribat al final');return}
   setCurrent(i);const tok=++TTS.token;try{speechSynthesis.cancel()}catch(e){}
   const c=R.chunks[i];const u=new SpeechSynthesisUtterance(c.t);if(!R.voice&&V.length)R.voice=pickVoice(R.meta);if(R.voice){u.voice=R.voice;u.lang=String(R.voice.lang).replace('_','-')}else u.lang=LANGTAG[R.meta.lang]||R.meta.lang;u.rate=S.rate;u.pitch=1;
-  const durMs=Math.max(900,R.w[i]/(WPM*S.rate)*60000);
-  u.onstart=()=>{if(tok!==TTS.token)return;if(!TTS.boundary)startEstimate(c.t,durMs);clearTimeout(TTS.wd);TTS.wd=setTimeout(()=>{if(tok===TTS.token&&TTS.playing&&!speechSynthesis.speaking)next(i)},durMs*3+4000)};
+  const durMs=Math.max(900,R.w[i]/(WPM*S.rate)*60000);let started=false,t0=0;
+  u.onstart=()=>{if(tok!==TTS.token)return;started=true;if(!TTS.boundary)startEstimate(c.t,durMs);clearTimeout(TTS.wd);TTS.wd=setTimeout(()=>{if(tok===TTS.token&&TTS.playing&&!speechSynthesis.speaking)next(i)},durMs*3+4000)};
   u.onboundary=e=>{if(tok!==TTS.token)return;if(e.name&&e.name!=='word')return;if(!TTS.boundary){TTS.boundary=true;clearInterval(TTS.est)}hlWord(e.charIndex)};
-  u.onend=()=>{if(tok!==TTS.token||!TTS.playing)return;next(i)};
-  u.onerror=e=>{if(tok!==TTS.token)return;if(e.error==='interrupted'||e.error==='canceled')return;console.warn('TTS',e.error);if(e.error==='not-allowed'){pause();toast('Toca ▶ per començar a llegir');return}setTimeout(()=>{if(tok===TTS.token)next(i)},150)};
-  TTS.u=u;TTS.st=setTimeout(()=>{if(tok!==TTS.token)return;speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume()},40)}
+  u.onend=()=>{if(tok!==TTS.token||!TTS.playing)return;const el=performance.now()-t0;if(!started||el<Math.min(350,durMs*.15)){if(!TTS.fails)TTS.failAt=i;TTS.fails=(TTS.fails||0)+1;if(TTS.fails>=2){voiceFail(TTS.failAt,'');return}}else TTS.fails=0;next(i)};
+  u.onerror=e=>{if(tok!==TTS.token)return;if(e.error==='interrupted'||e.error==='canceled')return;console.warn('TTS',e.error);if(e.error==='not-allowed'){pause();toast('Toca ▶ per començar a llegir');return}voiceFail(TTS.fails?TTS.failAt:i,e.error)};
+  TTS.u=u;TTS.st=setTimeout(()=>{if(tok!==TTS.token)return;t0=performance.now();speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume()},40)}
+function voiceFail(i,code){TTS.fails=0;pause();setCurrent(i,true);const v=R&&R.voice;
+  const sh=sheet(`<h3>La veu del mòbil no respon</h3><p style="color:var(--mut);margin-top:0">${v?'La veu «'+esc(voiceName(v))+'» ':'El motor de veu '}no està sonant${code?' (error: '+esc(code)+')':''}. Sol passar quan la veu no està descarregada o el motor encara s'està preparant.</p>
+   <button class="opt" id="vfA">${P.speak}<span class="rt">Tria una altra veu<small>Prova'n una marcada com «Sense connexió»</small></span></button>
+   <button class="opt" id="vfB">${P.restart}<span class="rt">Torna-ho a provar</span></button>
+   <button class="opt" id="vfC">${P.open}<span class="rt">Passa a les veus naturals<small>No depenen del mòbil i continuen amb la pantalla bloquejada</small></span></button>`);
+  $('#vfA',sh).onclick=()=>voiceSheet();$('#vfB',sh).onclick=()=>{closeSheet();setTimeout(play,250)};$('#vfC',sh).onclick=()=>{closeSheet();closeReader();go('set')}}
 function next(i){clearTimers();R.autoW+=R.w[i];autoSpeed();if(sleepHit(i))return;speak(i+1)}
 function startEstimate(t,dur){clearInterval(TTS.est);const t0=performance.now(),len=t.length;TTS.est=setInterval(()=>{const f=(performance.now()-t0)/dur;if(f>=1){clearInterval(TTS.est);return}hlWord(f*len)},70)}
-function restartIfPlaying(){if(TTS.playing)speak(R.idx)}
+function restartIfPlaying(){if(S.engine==='azure'){if(AZ.a)AZ.a.playbackRate=S.rate;return}if(TTS.playing)speak(R.idx)}
+function restartVoice(){if(!TTS.playing||!R)return;if(S.engine==='azure')AZ.start(R.idx);else speak(R.idx)}
+function loading(on){$('#rPlay').classList.toggle('load',on);$('#mPlay').classList.toggle('load',on)}
 function skip(sec){if(!R)return;const target=Math.max(1,Math.round(Math.abs(sec)/60*WPM*S.rate));let i=R.idx,acc=0;if(sec<0){while(i>0&&acc<target){i--;acc+=R.w[i]}}else{acc=R.w[i];while(i<R.chunks.length-1&&acc<target){i++;acc+=R.w[i]}if(i===R.idx&&i<R.chunks.length-1)i++}seek(i)}
-function seek(i){if(!R)return;setCurrent(i,true);if(TTS.playing)speak(R.idx)}
-function setRate(v,silent){S.rate=r1(clamp(v,.5,3));saveS();uiRate();uiPos();if(!silent)restartIfPlaying()}
+function seek(i){if(!R)return;setCurrent(i,true);if(TTS.playing){if(S.engine==='azure')AZ.start(R.idx);else speak(R.idx)}}
+function setRate(v,silent){S.rate=r1(clamp(v,.5,3));saveS();uiRate();uiPos();if(AZ.a)AZ.a.playbackRate=S.rate;if(!silent)restartIfPlaying()}
 function autoSpeed(){if(!S.autoOn||R.autoW<S.autoEvery)return;R.autoW=0;if(S.rate<S.autoMax-.001){setRate(Math.min(S.autoMax,S.rate+.1),true);toast('Velocitat: '+S.rate.toFixed(1)+'×')}}
+
+
+/* ---------- veus naturals: Azure Speech (àudio real, continua amb la pantalla bloquejada) ---------- */
+const AZDEF={ca:'ca-ES-JoanaNeural',es:'es-ES-ElviraNeural',en:'en-US-AvaMultilingualNeural',fr:'fr-FR-DeniseNeural',it:'it-IT-ElsaNeural',pt:'pt-PT-RaquelNeural',de:'de-DE-KatjaNeural'};
+const AZREG=[['westeurope','Europa Occidental'],['northeurope','Europa del Nord'],['francecentral','França'],['germanywestcentral','Alemanya'],['swedencentral','Suècia'],['uksouth','Regne Unit'],['eastus','EUA Est'],['westus2','EUA Oest']];
+const azVoiceFor=l=>S.azVoice[l]||AZDEF[l]||AZDEF.en;
+const escXml=t=>t.replace(/[<>&'"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+const azHost=()=>`https://${String(S.azRegion).replace(/[^a-z0-9]/g,'')}.tts.speech.microsoft.com`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function azSynth(text,voice){const loc=voice.split('-').slice(0,2).join('-');const body=`<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${loc}"><voice name="${escXml(voice)}">${escXml(text)}</voice></speak>`;
+  for(let k=0;k<5;k++){let r;try{r=await fetch(azHost()+'/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':S.azKey,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3'},body})}catch(e){if(k<2){await wait(1500);continue}throw new Error('Sense connexió amb el servei de veu')}
+    if(r.ok)return await r.blob();if(r.status===429){await wait(3500*(k+1));continue}
+    if(r.status===401||r.status===403)throw new Error('La clau o la regió d\'Azure no són correctes');
+    if(r.status===400)throw new Error('La veu triada no existeix en aquesta regió');
+    throw new Error('Error del servei de veu ('+r.status+')')}
+  throw new Error('Massa peticions seguides. Espera un minut i torna-hi.')}
+async function azList(force){const ck='azv-'+S.azRegion;if(!force){const c=ls(ck);if(c&&c.length)return c}
+  const r=await fetch(azHost()+'/cognitiveservices/voices/list',{headers:{'Ocp-Apim-Subscription-Key':S.azKey}});if(r.status===401||r.status===403)throw new Error('La clau o la regió no són correctes');if(!r.ok)throw new Error('Error '+r.status);
+  const L=(await r.json()).map(v=>({n:v.ShortName,d:v.LocalName||v.DisplayName,l:v.Locale,ln:v.LocaleName,g:v.Gender,t:v.VoiceType,m:/Multilingual/i.test(v.ShortName)}));ls(ck,L);return L}
+function buildSegs(chunks){const segs=[],segOf=new Int32Array(chunks.length),segText=[],segOff=[];let st=0,txt='',offs=[];
+  const close=end=>{segs.push([st,end]);segText.push(txt);segOff.push(offs);st=end;txt='';offs=[]};
+  chunks.forEach((c,i)=>{if(i>st&&(txt.length>900||(txt.length>450&&c.np)))close(i);segOf[i]=segs.length;if(txt)txt+=' ';offs.push(txt.length);let t=c.t;if(c.h&&!/[.!?:…]$/.test(t))t+='.';txt+=t});
+  if(st<chunks.length)close(chunks.length);return{segs,segOf,segText,segOff}}
+const AZ={a:null,seg:-1,urls:new Map(),pend:new Map(),loop:0,
+  el(){if(!this.a){const a=this.a=new Audio();a.preload='auto';a.preservesPitch=true;a.addEventListener('ended',()=>this.ended())}return this.a},
+  key(s){return R.meta.id+'|'+R.segs[s][0]+'|'+azVoiceFor(R.meta.lang)},
+  async get(s){const k=this.key(s);if(this.urls.has(k))return this.urls.get(k);if(this.pend.has(k))return this.pend.get(k);
+    const p=(async()=>{let b=null;try{b=await DB.get('audio',k)}catch(e){}if(!b){b=await azSynth(R.segText[s],azVoiceFor(R.meta.lang));DB.put('audio',b,k).catch(()=>{})}const u=URL.createObjectURL(b);this.urls.set(k,u);return u})();
+    this.pend.set(k,p);try{return await p}finally{this.pend.delete(k)}},
+  prefetch(s){const id=R.meta.id;(async()=>{for(let k=1;k<=2;k++){if(!R||R.meta.id!==id||!R.segs[s+k])return;try{await this.get(s+k)}catch(e){return}}})()},
+  dur(){const d=this.a&&this.a.duration;return isFinite(d)&&d>0?d:Math.max(1,(R.segText[this.seg]||'').length/14)},
+  async start(i){const tok=++TTS.token;clearTimers();clearInterval(this.loop);const s=R.segOf[i];setCurrent(i);loading(true);
+    try{const url=await this.get(s);if(tok!==TTS.token||!TTS.playing)return;const a=this.el();
+      if(a.src!==url){a.src=url;await new Promise((res,rej)=>{if(a.readyState>=1)return res();a.onloadedmetadata=()=>res();a.onerror=()=>rej(new Error('No s\'ha pogut reproduir l\'àudio'))})}
+      if(tok!==TTS.token)return;this.seg=s;const f=R.segOff[s][i-R.segs[s][0]]/Math.max(1,R.segText[s].length);const d=this.dur();try{a.currentTime=Math.max(0,Math.min(d-.05,f*d))}catch(e){}
+      a.playbackRate=S.rate;await a.play();if(tok!==TTS.token){a.pause();return}loading(false);this.track(tok);this.prefetch(s)}
+    catch(e){if(tok!==TTS.token)return;console.error(e);loading(false);TTS.playing=false;uiPlay();toast(e.message||'Error de veu')}},
+  track(tok){clearInterval(this.loop);this.loop=setInterval(()=>{if(tok!==TTS.token||!this.a||!R){clearInterval(this.loop);return}const s=this.seg,offs=R.segOff[s];const pos=this.a.currentTime/this.dur()*R.segText[s].length;let k=0;for(let j=0;j<offs.length;j++){if(offs[j]<=pos)k=j;else break}const i=R.segs[s][0]+k;
+    if(i!==R.idx){R.autoW+=R.w[R.idx]||0;autoSpeed();if(sleepCross(i))return;setCurrent(i)}if(!document.hidden)hlWord(pos-offs[k])},90)},
+  ended(){if(!TTS.playing||!R)return;const s=this.seg;if(!R.segs[s+1]){pause();toast('Has arribat al final');return}const i=R.segs[s+1][0];R.autoW+=R.w[R.idx]||0;autoSpeed();if(sleepCross(i))return;this.start(i)},
+  stop(){clearInterval(this.loop);if(this.a)this.a.pause()},
+  reset(){this.stop();for(const u of this.urls.values())URL.revokeObjectURL(u);this.urls.clear();this.seg=-1;if(this.a){this.a.removeAttribute('src');try{this.a.load()}catch(e){}}}};
+function sleepCross(i){if(sleep&&sleep.end&&R.chunks[i]&&R.chunks[i].p!==sleep.p){sleep=null;pause();setCurrent(i);toast('Temporitzador: final de '+R.meta.pageLabel.toLowerCase());return true}return false}
+function azVoiceSheet(lang){if(!S.azKey){toast('Primer afegeix la clau d\'Azure a Ajustos');return}let L=lang||'ca';const langs=['ca','es','en','fr','it','pt','de'];let list=null,prev=null;
+  const sh=sheet(`<h3>Veu natural</h3><div class="vtabs" id="vt"></div><div id="vl"><p class="none">Carregant veus…</p></div><div class="note">Cada idioma recorda la seva veu. L'àudio es desa al mòbil: si tornes a escoltar un tros, no es torna a gastar.</div>`);
+  const draw=()=>{$('#vt',sh).innerHTML=langs.map(l=>`<button class="chip${l===L?' on':''}" data-l="${l}">${esc(langName(l))}</button>`).join('');$$('[data-l]',sh).forEach(b=>b.onclick=()=>{L=b.dataset.l;draw()});if(!list)return;
+    const cur=azVoiceFor(L);const vs=list.filter(v=>v.l.toLowerCase().startsWith(L+'-')||(v.m&&L!=='en'&&v.l.startsWith('en-')&&false));
+    $('#vl',sh).innerHTML=vs.length?vs.map((v,k)=>`<div class="vrow"><button class="vpick${v.n===cur?' on':''}" data-k="${k}"><span class="vav">${esc(v.d.slice(0,2))}</span><span class="rt"><b>${esc(v.d)}</b><small>${esc(v.ln||v.l)}<span class="tg">${v.g==='Male'?'Home':'Dona'}</span>${v.m?'<span class="tg">Multilingüe</span>':''}</small></span>${v.n===cur?P.check:''}</button><button class="ib" data-pv="${k}" aria-label="Escolta-la">${P.speak}</button></div>`).join(''):'<p class="none">No hi ha veus en aquest idioma.</p>';
+    $$('.vpick',sh).forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.k];S.azVoice[L]=v.n;saveS();uiVoice();if(R&&R.meta.lang===L){AZ.reset();restartVoice()}draw()});
+    $$('[data-pv]',sh).forEach(b=>b.onclick=async()=>{const v=vs[+b.dataset.pv];if(TTS.playing)pause();b.classList.add('load');try{const blob=await azSynth(SAMPLE[L]||SAMPLE.en,v.n);if(prev)prev.pause();prev=new Audio(URL.createObjectURL(blob));prev.play()}catch(e){toast(e.message)}b.classList.remove('load')})};
+  draw();azList().then(x=>{list=x;draw()}).catch(e=>{$('#vl',sh).innerHTML=`<p class="none">${esc(e.message)}</p>`});
+  sheetOnClose=()=>{if(prev)prev.pause();if($('#vSet').classList.contains('on'))renderSettings()}}
 
 /* temporitzador */
 let sleep=null,sleepTick=0;
@@ -725,7 +802,7 @@ function bookMenu(id){const b=books.find(x=>x.id===id);if(!b)return;const sh=she
     if(m==='start'){closeSheet();setTimeout(()=>openBook(id,true,true),60)}
     if(m==='ren'){$('#renBox',sh).hidden=false;const i=$('#renI',sh);i.value=b.title;i.focus();$('#renS',sh).onclick=()=>{const v=i.value.trim();if(!v)return;b.title=v;saveMeta(b,1);if(R&&R.meta===b){$('#rTitle').textContent=v;media()}closeSheet();refresh()}}
     if(m==='del'){if(!o.dataset.sure){o.dataset.sure=1;o.querySelector('.rt').firstChild.textContent='Toca de nou per esborrar-lo';return}await delBook(id);closeSheet();refresh();toast('Esborrat')}})}
-async function delBook(id){if(R&&R.meta.id===id){pause();if(readerOn)closeReader();R=null;$('#rtext').innerHTML=''}books=books.filter(b=>b.id!==id);await DB.del('books',id);await DB.del('texts',id);await DB.del('files',id)}
+async function delBook(id){if(R&&R.meta.id===id){pause();if(readerOn)closeReader();R=null;$('#rtext').innerHTML=''}books=books.filter(b=>b.id!==id);await DB.del('books',id);await DB.del('texts',id);await DB.del('files',id);await DB.delPrefix('audio',id+'|').catch(()=>{})}
 function sortSheet(){const sh=sheet(`<h3>Ordena per</h3>${[['recent','Escoltats recentment'],['title','Títol'],['progress','Progrés']].map(([k,l])=>`<button class="opt${S.sort===k?' on':''}" data-o="${k}"><span class="rt">${l}</span>${S.sort===k?P.check:''}</button>`).join('')}`);$$('[data-o]',sh).forEach(b=>b.onclick=()=>{S.sort=b.dataset.o;saveS();closeSheet();renderLib()})}
 function wipeSheet(){const sh=sheet(`<h3>Vols esborrar tota la biblioteca?</h3><p style="color:var(--mut);margin-top:0">S'esborraran els ${books.length} llibres i el progrés de cadascun. No es pot desfer.</p><div class="sactions"><button class="btn" id="wC">Cancel·la</button><button class="btn dan" id="wY">Esborra-ho tot</button></div>`);$('#wC',sh).onclick=()=>closeSheet();$('#wY',sh).onclick=async()=>{if(R){pause();if(readerOn)closeReader();R=null}await DB.clear();books=[];closeSheet();refresh();toast('Biblioteca buida')}}
 
@@ -759,7 +836,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
   if(t.dataset.filter){S.filter=t.dataset.filter;saveS();renderLib();return}
   if(t.dataset.voices){voiceSheet(t.dataset.voices,true);return}
   const a=t.dataset.act;if(t.closest('.sheet')&&['file','cam','img'].includes(a))closeSheet();
-  if(a==='file')$('#fFile').click();else if(a==='cam')$('#fCam').click();else if(a==='img')$('#fImg').click();else if(a==='paste')pasteSheet();else if(a==='addsheet')addSheet();else if(a==='speed')speedSheet();else if(a==='look')lookSheet();else if(a==='sort')sortSheet();else if(a==='wipe')wipeSheet();else if(a==='install')doInstall();
+  if(a==='file')$('#fFile').click();else if(a==='cam')$('#fCam').click();else if(a==='img')$('#fImg').click();else if(a==='paste')pasteSheet();else if(a==='addsheet')addSheet();else if(a==='speed')speedSheet();else if(a==='look')lookSheet();else if(a==='sort')sortSheet();else if(a==='wipe')wipeSheet();else if(a==='install')doInstall();else if(a==='azclear'){AZ.reset();DB.clearStore('audio').then(()=>toast('Àudio esborrat'))}
   else if(a==='sample'){saveBook({...fromText(SAMPLE_TEXT,true),title:'Benvinguda a Llegeix-me',format:'sample'}).then(m=>{refresh();openBook(m.id,true)})}});
 $('#fFile').onchange=e=>{importFiles(e.target.files);e.target.value=''};
 $('#fCam').onchange=e=>{importFiles(e.target.files,true);e.target.value=''};
@@ -768,11 +845,11 @@ $('#q').oninput=()=>renderLib();
 $('#rClose').onclick=()=>closeReader();
 $('#rPlay').onclick=toggle;$('#mPlay').onclick=toggle;$('#mOpen').onclick=()=>{if(R)openBook(R.meta.id)};
 $('#rBack').onclick=()=>skip(-10);$('#rFwd').onclick=()=>skip(10);$('#mBack').onclick=()=>skip(-10);
-$('#rRate').onclick=speedSheet;$('#rVoice').onclick=()=>voiceSheet();$('#rMore').onclick=lookSheet;$('#rIdx').onclick=indexSheet;$('#rBm').onclick=toggleBm;$('#rOrig').onclick=toggleOrig;
+$('#rRate').onclick=speedSheet;$('#rVoice').onclick=()=>S.engine==='azure'?azVoiceSheet(R?R.meta.lang:'ca'):voiceSheet();$('#rMore').onclick=lookSheet;$('#rIdx').onclick=indexSheet;$('#rBm').onclick=toggleBm;$('#rOrig').onclick=toggleOrig;
 $('#oPrev').onclick=()=>origPage(-1);$('#oNext').onclick=()=>origPage(1);
 $('#rPos').addEventListener('input',e=>{if(!R)return;const i=+e.target.value;e.target.style.setProperty('--p',(i/Math.max(1,R.chunks.length-1)*100)+'%');const c=R.chunks[i];$('#rWhere').textContent=R.meta.pages>1?`${R.meta.pageLabel} ${c.p} de ${R.meta.pages}`:Math.round(100*i/Math.max(1,R.chunks.length-1))+'%'});
 $('#rPos').addEventListener('change',e=>seek(+e.target.value));
-$('#rtext').addEventListener('click',e=>{const s=e.target.closest('.s');if(!s||!R)return;const sel=getSelection&&getSelection();if(sel&&String(sel).length>2)return;const i=+s.dataset.i;setCurrent(i,true);if(TTS.playing)speak(i);else play()});
+$('#rtext').addEventListener('click',e=>{const s=e.target.closest('.s');if(!s||!R)return;const sel=getSelection&&getSelection();if(sel&&String(sel).length>2)return;const i=+s.dataset.i;if(TTS.playing)seek(i);else{setCurrent(i,true);play()}});
 const userScroll=()=>{if(!R||!readerOn)return;if(Date.now()-(R.autoScroll||0)<700)return;R.follow=false;$('#follow').hidden=false};
 ['touchmove','wheel'].forEach(ev=>$('#rtext').addEventListener(ev,userScroll,{passive:true}));
 $('#follow').onclick=()=>{if(!R)return;R.follow=true;$('#follow').hidden=true;scrollTo(R.els[R.idx],true)};
