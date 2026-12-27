@@ -35,7 +35,8 @@ public class MainActivity extends Activity {
 
     static final String HOST = "app.llegeixme.cat";
     static final String BASE = "https://" + HOST + "/";
-    private static final int REQ_FILE = 42, REQ_CAM = 43;
+    private static final int REQ_FILE = 42, REQ_CAM = 43, REQ_DICT = 44;
+    final java.util.Map<String, String[]> fetched = new java.util.concurrent.ConcurrentHashMap<>();
 
     static MainActivity live;
     WebView web;
@@ -72,7 +73,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setTextZoom(100);
-        s.setUserAgentString(s.getUserAgentString() + " LlegeixmeAndroid/1.3");
+        s.setUserAgentString(s.getUserAgentString() + " LlegeixmeAndroid/1.4");
 
         web.addJavascriptInterface(new Bridge(this), "AndroidTTS");
         web.setWebViewClient(new WebViewClient() {
@@ -89,6 +90,16 @@ public class MainActivity extends Activity {
                         InputStream in = getContentResolver().openInputStream(su);
                         String mt = sharedInfo.get(i)[1];
                         return new WebResourceResponse(mt.isEmpty() ? "application/octet-stream" : mt, null, in);
+                    } catch (Exception e) {
+                        return notFound();
+                    }
+                }
+                if (path.startsWith("/__fetch/")) {
+                    try {
+                        String[] f = fetched.get(path.substring(9));
+                        if (f == null) return notFound();
+                        String mt = f[1].split(";")[0].trim();
+                        return new WebResourceResponse(mt.isEmpty() ? "application/octet-stream" : mt, null, new java.io.FileInputStream(f[0]));
                     } catch (Exception e) {
                         return notFound();
                     }
@@ -179,9 +190,28 @@ public class MainActivity extends Activity {
         return "application/octet-stream";
     }
 
+    void startDictation(String lang) {
+        try {
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            if (lang != null && !lang.isEmpty()) i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Parla ara");
+            startActivityForResult(i, REQ_DICT);
+        } catch (Exception e) {
+            js("window.__nt&&__nt.onDictateErr('Aquest mòbil no té el dictat de Google')");
+        }
+    }
+
     @Override
     protected void onActivityResult(int req, int code, Intent data) {
         super.onActivityResult(req, code, data);
+        if (req == REQ_DICT) {
+            if (code == RESULT_OK && data != null) {
+                java.util.ArrayList<String> r = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) js("window.__nt&&__nt.onDictate(" + JSONObject.quote(r.get(0)) + ")");
+            }
+            return;
+        }
         if (fileCb == null) return;
         Uri[] res = null;
         if (req == REQ_CAM) {
