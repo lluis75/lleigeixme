@@ -330,6 +330,54 @@ textarea.field{min-height:38vh;resize:vertical;line-height:1.5}
 .qz button.ok{background:#2f8f5b;color:#fff}.qz button.ko{background:#b8402f;color:#fff}
 .hitlist .opt mark{background:var(--hl);color:inherit;border-radius:3px}
 .aitext{white-space:pre-wrap;line-height:1.55;font-size:15.5px}
+
+/* v1.5 */
+.sheet.full{top:0;max-height:none;height:100%;border-radius:0;display:flex;flex-direction:column;padding-top:calc(var(--sat) + 8px)}
+.sheet.full .grab{display:none}
+.mhead{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.mhead .cov{width:44px;flex:none}
+.mhead .rt{flex:1}.mhead b{display:block;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mhead small{color:var(--mut);font-size:13px}
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}
+.mtiles .tile{background:var(--sf2);min-height:76px;font-size:14px}
+.opt .side{margin-left:auto;color:var(--mut)}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.thumb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.thumb .tp{width:100%;background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.3);outline:3px solid transparent;outline-offset:2px}
+.thumb.on .tp{outline-color:var(--acc)}
+.thumb canvas{display:block;width:100%;height:auto}
+.vrec{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.vrec::-webkit-scrollbar{display:none}
+.vcard{flex:none;width:78px;text-align:center;font-size:13px}
+.vcard b{display:block;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcard small{color:var(--mut);font-size:11.5px}
+.ava{position:relative;width:66px;height:66px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font:800 24px Figtree,sans-serif;color:#fff;background:radial-gradient(circle at 30% 25%,hsl(var(--h) 70% 72%),hsl(var(--h) 55% 38%));box-shadow:inset 0 -6px 12px rgba(0,0,0,.18)}
+.ava.sm{width:42px;height:42px;font-size:16px}
+.ava.on::after{content:"✓";position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--accInk);font-size:13px;display:grid;place-items:center;border:2px solid var(--sf)}
+.vsearch{display:flex;gap:8px;margin-bottom:10px}
+.aihub{text-align:center;padding:8px 6px 4px}
+.aihub .cov{width:96px;margin:6px auto 12px}
+.aihub>b{display:block;font-size:18px;line-height:1.3}
+.aihub>p{color:var(--mut);margin:4px 0 18px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:min(320px,100%);margin:10px auto;height:50px;border-radius:999px;font-weight:700;font-size:16px;border:2px solid transparent;background:linear-gradient(var(--sf),var(--sf)) padding-box,linear-gradient(90deg,var(--g1),var(--g2)) border-box}
+.gbtn.a{--g1:#ff6a3d;--g2:#ffb347}.gbtn.b{--g1:#2fbf9a;--g2:#4aa3ff}.gbtn.c{--g1:#c04fe0;--g2:#ff6a8a}
+.aiin{margin-top:auto;padding-top:10px}
+.aiin .row2{display:flex;gap:8px}
+.aiin .chips{padding:8px 0 0}
+.pgsel{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.pgr{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0}
+.pgr input{width:80px;text-align:center}
+.edtop{display:flex;align-items:center;gap:4px;margin-bottom:6px}
+.edtop .sp{flex:1}
+.edarea{flex:1;width:100%;border:0;background:none;outline:none;resize:none;font:18px/1.6 var(--rff);color:var(--ink);padding:6px 2px}
+.edarea.big{font-size:22px}
+.edbar{display:flex;align-items:center;gap:8px;padding:10px 0 4px;border-top:1px solid var(--line)}
+.edbar .sp{flex:1}
+.rec{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:var(--sf2);font-variant-numeric:tabular-nums}
+.rec i{width:10px;height:10px;border-radius:50%;background:#ef5a4c;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#reader.min .aibar,#reader.min .ctrls{display:none}
+#rStop{transition:transform .2s}#reader.min #rStop{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -376,7 +424,7 @@ textarea.field{min-height:38vh;resize:vertical;line-height:1.5}
   <div class="aibar"><button data-act="ai-ask"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z M9.5 9.2a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1 M12 14.4h.01"/></svg>Pregunta a la IA</button><button data-act="ai-sum"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z M14 4v5h5 M8 13h8 M8 17h5"/></svg>Resum</button><button data-act="ai-quiz" aria-label="Qüestionari"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8.5 9l1.5 1.5 3-3 M8.5 15h7"/></svg></button></div>
   <footer class="rbar">
     <input type="range" id="rPos" min="0" max="0" value="0" step="1" aria-label="Posició del llibre">
-    <div class="rmeta"><button class="ib sm" id="rIdx" aria-label="Índex i marcadors"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4z M9 5v14 M12 9h5 M12 12.5h5 M12 16h3"/></svg></button><span class="rw"><span id="rWhere"></span> · <span id="rTime"></span></span><button class="ib sm" id="rStop" aria-label="Atura i tanca"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="rmeta"><button class="ib sm" id="rIdx" aria-label="Índex i marcadors"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4z M9 5v14 M12 9h5 M12 12.5h5 M12 16h3"/></svg></button><span class="rw"><span id="rWhere"></span> · <span id="rTime"></span></span><button class="ib sm" id="rStop" aria-label="Amaga els controls"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
     <div class="ctrls">
       <button class="vbtn" id="rVoice" aria-label="Tria la veu">CA</button>
       <button class="ib big" id="rBack" aria-label="Enrere 10 segons"><svg class="ic" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3 M4.5 3.5v3.7h3.7"/><text x="12.3" y="15.2" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Figtree,sans-serif">10</text></svg></button>
@@ -421,6 +469,7 @@ const wc=t=>{const m=t.match(/\S+/g);return m?m.length:0};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const r1=v=>Math.round(v*10)/10;
+const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36)};
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 function fmtClock(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')}
 function fmtDur(sec){sec=Math.max(0,sec);const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?`${h} h ${m} min`:`${Math.max(1,m)} min`}
@@ -608,13 +657,14 @@ function itemHTML(b){return`<div class="item"><button class="iopen" data-open="$
 function renderLib(){const inF=curFolder&&FOLD.find(f=>f.id===curFolder);if(curFolder&&!inF)curFolder=null;
   $('#libH').textContent=inF?inF.name:'Biblioteca';$('#fBack').hidden=!inF;
   const sortIc='<svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 7h16M7 12h10M10 17h4"/></svg>';
-  $('#chips').innerHTML=inF?'':`<button class="chip" data-act="sort" aria-label="Ordena">${sortIc}</button><button class="chip${S.libTab!=='folders'?' on':''}" data-tab="books">Llibres</button><button class="chip${S.libTab==='folders'?' on':''}" data-tab="folders">Carpetes</button>`;
+  if(!['all','docs','texts','folders'].includes(S.libTab))S.libTab='all';const T=S.libTab;
+  $('#chips').innerHTML=inF?'':(T==='all'?`<button class="chip" data-act="sort" aria-label="Ordena">${sortIc}</button>`:`<button class="chip" data-tab="all" aria-label="Treu el filtre">${svgI('M6 6l12 12M18 6 6 18')}</button>`)+[['docs','Llibres'],['texts','Textos'],['folders','Carpetes']].map(([k,l])=>`<button class="chip${T===k?' on':''}" data-tab="${k}">${l}</button>`).join('');
   const q=$('#q').value.trim().toLowerCase();
   if(S.libTab==='folders'&&!inF){const F=FOLD.filter(f=>!q||f.name.toLowerCase().includes(q));
     $('#list').innerHTML=(F.length?F.map(f=>{const n=books.filter(b=>b.folder===f.id).length;return`<div class="item fold"><button class="iopen" data-folder="${esc(f.id)}"><span class="fi">${FOLDIC}</span><span class="itx"><b>${esc(f.name)}</b><small>${n} ${n===1?'document':'documents'}</small></span></button><button class="ib" data-fmenu="${esc(f.id)}" aria-label="Opcions">${P.more}</button></div>`}).join(''):`<p class="none">Encara no tens cap carpeta.</p>`)+`<div class="btns" style="margin-top:14px"><button class="btn" data-act="newfolder">Crea una carpeta</button></div>`;return}
-  let L=books.filter(b=>(!inF||b.folder===curFolder)&&(!q||(b.title+' '+b.author).toLowerCase().includes(q)));
+  const isDoc=b=>['pdf','epub','docx'].includes(b.format);let L=books.filter(b=>(!inF||b.folder===curFolder)&&(!q||(b.title+' '+b.author).toLowerCase().includes(q))&&(inF||S.libTab==='all'||(S.libTab==='docs'?isDoc(b):!isDoc(b))));
   L=S.sort==='title'?L.sort((a,b)=>a.title.localeCompare(b.title,'ca')):S.sort==='progress'?L.sort((a,b)=>pct(b)-pct(a)):S.sort==='added'?L.sort((a,b)=>b.added-a.added):recent().filter(b=>L.includes(b));
-  $('#list').innerHTML=L.length?L.map(itemHTML).join(''):`<p class="none">${inF?'Aquesta carpeta és buida. Obre el menú ⋯ d\'un llibre i tria «Mou a una carpeta».':books.length?'No hi ha res que coincideixi.':'Encara no hi ha cap llibre. Toca + per afegir-ne un.'}</p>`}
+  $('#list').innerHTML=L.length?L.map(itemHTML).join(''):`<div class="empty" style="padding-top:40px"><svg viewBox="0 0 120 110" aria-hidden="true" style="width:120px"><rect x="18" y="14" width="64" height="80" rx="12" fill="var(--sf2)" transform="rotate(-8 50 54)"/><rect x="36" y="18" width="64" height="80" rx="12" fill="var(--sf3)"/><path d="M58 48l20 20M78 48 58 68" stroke="var(--mut)" stroke-width="6" stroke-linecap="round"/></svg><p>${inF?'Aquesta carpeta és buida. Obre el menú ⋯ d\'un llibre i tria «Mou a una carpeta».':books.length?'Sense arxius':'Encara no hi ha cap llibre.'}</p>${inF||!q?`<button class="btn pri" data-act="addsheet">＋ Afegeix</button>`:''}</div>`}
 function sw(id,on){return`<span class="sw"><input type="checkbox" id="${id}"${on?' checked':''}><i></i></span>`}
 let deferredInstall=null;
 async function renderSettings(){const langs=[...new Set(V.map(langOf))].sort((a,b)=>{const o=['ca','es','en','fr'];return(o.indexOf(a)+1||99)-(o.indexOf(b)+1||99)||a.localeCompare(b)});
@@ -639,7 +689,7 @@ async function renderSettings(){const langs=[...new Set(V.map(langOf))].sort((a,
    ${deferredInstall?'<button class="row" data-act="install"><span class="rt"><b>Instal·la l\'app</b><small>Afegeix-la a la pantalla d\'inici</small></span></button>':''}
    <button class="row" data-act="wipe"><span class="rt"><b style="color:#ef5a4c">Esborra tota la biblioteca</b></span></button>
   </div>
-  <p class="foot">Llegeix-me 1.4${NATIVE?' · app Android':''} · Els teus llibres no surten del dispositiu</p>`;
+  <p class="foot">Llegeix-me 1.5${NATIVE?' · app Android':''} · Els teus llibres no surten del dispositiu</p>`;
   $$('#engSeg button').forEach(b=>b.onclick=()=>{if(S.engine===b.dataset.v)return;pause();AZ.reset();S.engine=b.dataset.v;saveS();uiVoice();renderSettings()});
   if($('#azT'))$('#azT').onclick=async()=>{S.azKey=$('#azK').value.trim();S.azRegion=$('#azR').value;saveS();const m=$('#azM');if(!S.azKey){m.textContent='Enganxa primer la clau';m.className='bad';return}m.textContent='Comprovant…';m.className='';try{const L=await azList(true);m.textContent=`Connectat ✓ · ${L.filter(v=>/^ca-/.test(v.l)).length} veus en català, ${L.length} en total`;m.className='ok';setTimeout(renderSettings,1400)}catch(e){m.textContent=e.message;m.className='bad'}};
   $$('[data-azv]').forEach(b=>b.onclick=()=>azVoiceSheet(b.dataset.azv));
@@ -653,7 +703,7 @@ const TTS={playing:false,token:0,u:null,boundary:false,est:0,wd:0};
 async function openBook(id,autoplay,fromStart){const meta=books.find(b=>b.id===id);if(!meta)return;
   if(!R||R.meta.id!==id){stop();const chunks=await DB.get('texts',id);if(!chunks){toast('No s\'ha trobat el text d\'aquest llibre');return}
     const w=chunks.map(c=>wc(c.t));const cw=[0];w.forEach((x,i)=>cw.push(cw[i]+x));
-    AZ.reset();R={meta,chunks,w,cw,idx:clamp(meta.pos||0,0,chunks.length-1),orig:false,pdf:null,origPage:0,els:[],follow:true,autoW:0,wIdx:-1,...buildSegs(chunks)};R.byPage={};chunks.forEach((c,k)=>{(R.byPage[c.p]||(R.byPage[c.p]=[])).push(k)});R.voice=pickVoice(meta);renderReader();if(meta.format==='pdf'&&meta.hasFile&&!S.pdfText)setTimeout(()=>{if(R&&R.meta===meta)setView(true)},30)}
+    AZ.reset();R={meta,chunks,w,cw,idx:clamp(meta.pos||0,0,chunks.length-1),orig:false,pdf:null,origPage:0,els:[],follow:S.follow!==false,autoW:0,wIdx:-1,...buildSegs(chunks)};R.byPage={};chunks.forEach((c,k)=>{(R.byPage[c.p]||(R.byPage[c.p]=[])).push(k)});R.voice=pickVoice(meta);renderReader();if(meta.format==='pdf'&&meta.hasFile&&!S.pdfText)setTimeout(()=>{if(R&&R.meta===meta)setView(true)},30)}
   if(fromStart)R.idx=0;
   meta.opened=Date.now();saveMeta(meta,1);showReader();setCurrent(R.idx,true);media();uiMini();if(autoplay)play()}
 function renderReader(){const{chunks,meta}=R;const out=[];let lastP=-1,open='';const multi=meta.pages>1;
@@ -688,7 +738,7 @@ function pause(){if(NATIVE&&S.engine!=='azure'){try{NT.pause()}catch(e){}}TTS.pl
 function stop(){if(TTS.playing)pause()}
 const toggle=()=>TTS.playing?pause():play();
 function clearTimers(){clearInterval(TTS.est);clearTimeout(TTS.wd);clearTimeout(TTS.st)}
-function speak(i){if(!R||!TTS.playing)return;clearTimers();if(i>=R.chunks.length){pause();setCurrent(R.chunks.length-1);toast('Has arribat al final');return}
+function speak(i){if(!R||!TTS.playing)return;clearTimers();if(i>=R.chunks.length){pause();setCurrent(R.chunks.length-1);onBookEnd();return}
   setCurrent(i);const tok=++TTS.token;try{speechSynthesis.cancel()}catch(e){}
   const c=R.chunks[i];const u=new SpeechSynthesisUtterance(c.t);if(!R.voice&&V.length)R.voice=pickVoice(R.meta);if(R.voice){try{u.voice=R.voice}catch(e){}u.lang=String(R.voice.lang).replace('_','-')}else u.lang=LANGTAG[R.meta.lang]||R.meta.lang;u.rate=S.rate;u.pitch=1;
   const durMs=Math.max(900,R.w[i]/(WPM*S.rate)*60000);let started=false,t0=0;
@@ -739,7 +789,7 @@ function buildSegs(chunks){const segs=[],segOf=new Int32Array(chunks.length),seg
   if(st<chunks.length)close(chunks.length);return{segs,segOf,segText,segOff}}
 const AZ={a:null,seg:-1,urls:new Map(),pend:new Map(),loop:0,
   el(){if(!this.a){const a=this.a=new Audio();a.preload='auto';a.preservesPitch=true;a.addEventListener('ended',()=>this.ended())}return this.a},
-  key(s){return R.meta.id+'|'+R.segs[s][0]+'|'+azVoiceFor(R.meta.lang)},
+  key(s){return R.meta.id+'|'+R.segs[s][0]+'|'+azVoiceFor(R.meta.lang)+'|'+hsh(R.segText[s])},
   async get(s){const k=this.key(s);if(this.urls.has(k))return this.urls.get(k);if(this.pend.has(k))return this.pend.get(k);
     const p=(async()=>{let b=null;try{b=await DB.get('audio',k)}catch(e){}if(!b){b=await azSynth(R.segText[s],azVoiceFor(R.meta.lang));DB.put('audio',b,k).catch(()=>{})}const u=URL.createObjectURL(b);this.urls.set(k,u);return u})();
     this.pend.set(k,p);try{return await p}finally{this.pend.delete(k)}},
@@ -753,19 +803,10 @@ const AZ={a:null,seg:-1,urls:new Map(),pend:new Map(),loop:0,
     catch(e){if(tok!==TTS.token)return;console.error(e);loading(false);TTS.playing=false;uiPlay();toast(e.message||'Error de veu')}},
   track(tok){clearInterval(this.loop);this.loop=setInterval(()=>{if(tok!==TTS.token||!this.a||!R){clearInterval(this.loop);return}const s=this.seg,offs=R.segOff[s];const pos=this.a.currentTime/this.dur()*R.segText[s].length;let k=0;for(let j=0;j<offs.length;j++){if(offs[j]<=pos)k=j;else break}const i=R.segs[s][0]+k;
     if(i!==R.idx){R.autoW+=R.w[R.idx]||0;autoSpeed();if(sleepCross(i))return;setCurrent(i)}if(!document.hidden)hlWord(pos-offs[k])},90)},
-  ended(){if(!TTS.playing||!R)return;const s=this.seg;if(!R.segs[s+1]){pause();toast('Has arribat al final');return}const i=R.segs[s+1][0];R.autoW+=R.w[R.idx]||0;autoSpeed();if(sleepCross(i))return;this.start(i)},
+  ended(){if(!TTS.playing||!R)return;const s=this.seg;if(!R.segs[s+1]){pause();onBookEnd();return}const i=R.segs[s+1][0];R.autoW+=R.w[R.idx]||0;autoSpeed();if(sleepCross(i))return;this.start(i)},
   stop(){clearInterval(this.loop);if(this.a)this.a.pause()},
   reset(){this.stop();for(const u of this.urls.values())URL.revokeObjectURL(u);this.urls.clear();this.seg=-1;if(this.a){this.a.removeAttribute('src');try{this.a.load()}catch(e){}}}};
 function sleepCross(i){if(sleep&&sleep.end&&R.chunks[i]&&R.chunks[i].p!==sleep.p){sleep=null;pause();setCurrent(i);toast('Temporitzador: final de '+R.meta.pageLabel.toLowerCase());return true}return false}
-function azVoiceSheet(lang){if(!S.azKey){toast('Primer afegeix la clau d\'Azure a Ajustos');return}let L=lang||'ca';const langs=['ca','es','en','fr','it','pt','de'];let list=null,prev=null;
-  const sh=sheet(`<h3>Veu natural</h3><div class="vtabs" id="vt"></div><div id="vl"><p class="none">Carregant veus…</p></div><div class="note">Cada idioma recorda la seva veu. L'àudio es desa al mòbil: si tornes a escoltar un tros, no es torna a gastar.</div>`);
-  const draw=()=>{$('#vt',sh).innerHTML=langs.map(l=>`<button class="chip${l===L?' on':''}" data-l="${l}">${esc(langName(l))}</button>`).join('');$$('[data-l]',sh).forEach(b=>b.onclick=()=>{L=b.dataset.l;draw()});if(!list)return;
-    const cur=azVoiceFor(L);const vs=list.filter(v=>v.l.toLowerCase().startsWith(L+'-')||(v.m&&L!=='en'&&v.l.startsWith('en-')&&false));
-    $('#vl',sh).innerHTML=vs.length?vs.map((v,k)=>`<div class="vrow"><button class="vpick${v.n===cur?' on':''}" data-k="${k}"><span class="vav">${esc(v.d.slice(0,2))}</span><span class="rt"><b>${esc(v.d)}</b><small>${esc(v.ln||v.l)}<span class="tg">${v.g==='Male'?'Home':'Dona'}</span>${v.m?'<span class="tg">Multilingüe</span>':''}</small></span>${v.n===cur?P.check:''}</button><button class="ib" data-pv="${k}" aria-label="Escolta-la">${P.speak}</button></div>`).join(''):'<p class="none">No hi ha veus en aquest idioma.</p>';
-    $$('.vpick',sh).forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.k];S.azVoice[L]=v.n;saveS();uiVoice();if(R&&R.meta.lang===L){AZ.reset();restartVoice()}draw()});
-    $$('[data-pv]',sh).forEach(b=>b.onclick=async()=>{const v=vs[+b.dataset.pv];if(TTS.playing)pause();b.classList.add('load');try{const blob=await azSynth(SAMPLE[L]||SAMPLE.en,v.n);if(prev)prev.pause();prev=new Audio(URL.createObjectURL(blob));prev.play()}catch(e){toast(e.message)}b.classList.remove('load')})};
-  draw();azList().then(x=>{list=x;draw()}).catch(e=>{$('#vl',sh).innerHTML=`<p class="none">${esc(e.message)}</p>`});
-  sheetOnClose=()=>{if(prev)prev.pause();if($('#vSet').classList.contains('on'))renderSettings()}}
 
 /* temporitzador */
 let sleep=null,sleepTick=0;
@@ -833,16 +874,6 @@ function speedSheet(){const sh=sheet(`<h3>Velocitat</h3><div class="spd"><div cl
   sl.onpointerdown=e=>{sl.setPointerCapture(e.pointerId);fromY(e)};sl.onpointermove=e=>{if(e.buttons)fromY(e)};sl.onkeydown=e=>{if(e.key==='ArrowUp'){set(S.rate+.1);e.preventDefault()}if(e.key==='ArrowDown'){set(S.rate-.1);e.preventDefault()}};
   $('#spA',sh).onchange=e=>{S.autoOn=e.target.checked;if(R)R.autoW=0;saveS();upd()};$('#spE',sh).onchange=e=>{S.autoEvery=+e.target.value;saveS()};$('#spX',sh).onchange=e=>{S.autoMax=+e.target.value;saveS()};
   sheetOnClose=()=>{if($('#vSet').classList.contains('on'))renderSettings()};upd()}
-function voiceSheet(lang,global){if(!hasTTS){toast('Aquest navegador no té veus');return}if(!V.length)loadVoices();const cur=global?pickVoice({lang}):R&&R.voice;let L=lang||(cur?langOf(cur):'ca');
-  const langs=[...new Set(V.map(langOf))].sort((a,b)=>{const o=[R&&R.meta.lang,'ca','es','en','fr'];return(o.indexOf(a)+1||99)-(o.indexOf(b)+1||99)||langName(a).localeCompare(langName(b),'ca')});
-  const sh=sheet(`<h3>${global?'Veu en '+esc(langName(lang).toLowerCase()):'Veu de lectura'}</h3>${global?'':`<div class="vtabs" id="vt"></div>`}<div id="vl"></div>${langs.length&&langs.every(l=>l==='en')?`<div class="note" style="color:var(--ink)"><b>El mòbil només ofereix veus en anglès.</b> Cal canviar el motor de veu (mira a sota) i tornar a obrir l'app.</div>`:''}${NATIVE?`<button class="opt" id="ttsSet">${P.speak}<span class="rt">Ajustos de veu del mòbil<small>Per descarregar més veus de Google</small></span></button>`:''}<div class="note">A Android: Ajustos › Gestió general (o Accessibilitat) › Sortida de text a veu › tria <b>Serveis de veu de Google</b> com a motor preferit › ⚙️ › Instal·la dades de veu › Català i Espanyol. Després tanca i torna a obrir l'app.</div>`);
-  const draw=()=>{if(!global)$('#vt',sh).innerHTML=langs.map(l=>`<button class="chip${l===L?' on':''}" data-l="${esc(l)}">${esc(langName(l))}</button>`).join('');
-    const vs=V.filter(v=>langOf(v)===L);const selURI=(global?pickVoice({lang}):R&&R.voice||{}).voiceURI;
-    $('#vl',sh).innerHTML=vs.length?vs.map((v,k)=>`<div class="vrow"><button class="vpick${v.voiceURI===selURI?' on':''}" data-k="${k}"><span class="vav">${esc(normLang(v.lang).split('-')[1]?.toUpperCase()||L.toUpperCase())}</span><span class="rt"><b>${esc(voiceName(v))}</b><small>${esc(langName(normLang(v.lang)))}${voiceTags(v).map(t=>`<span class="tg">${t}</span>`).join('')}</small></span>${v.voiceURI===selURI?P.check:''}</button><button class="ib" data-pv="${k}" aria-label="Escolta-la">${P.speak}</button></div>`).join(''):'<p class="none">No hi ha veus en aquest idioma.</p>';
-    $$('[data-l]',sh).forEach(b=>b.onclick=()=>{L=b.dataset.l;draw()});
-    $$('.vpick',sh).forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.k];if(global){S.voices[lang]=v.voiceURI;saveS();if(R&&R.meta.lang===lang&&!R.meta.voice){R.voice=v;uiVoice();restartIfPlaying()}}else{R.voice=v;R.meta.voice=v.voiceURI;S.voices[langOf(v)]=v.voiceURI;if(langOf(v)!==R.meta.lang)R.meta.lang=langOf(v);saveS();saveMeta(R.meta,1);uiVoice();restartIfPlaying()}draw()});
-    $$('[data-pv]',sh).forEach(b=>b.onclick=()=>{const v=vs[+b.dataset.pv];if(TTS.playing)pause();if(NATIVE){NT.preview(v.name,SAMPLE[langOf(v)]||SAMPLE.en,S.rate);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAMPLE[langOf(v)]||SAMPLE.en);u.voice=v;u.lang=v.lang;u.rate=S.rate;speechSynthesis.speak(u)})};
-  draw();if($('#ttsSet',sh))$('#ttsSet',sh).onclick=()=>NT.openTtsSettings();sheetOnClose=()=>{if($('#vSet').classList.contains('on'))renderSettings()}}
 function lookSheet(){const sh=sheet(`<h3>Lectura</h3>
   <div class="gt" style="margin-top:0">Mida de la lletra</div><div class="spn" style="margin:4px 0 14px"><button id="fM" aria-label="Més petita">A−</button><b id="fV" style="font-size:34px"></b><button id="fP" aria-label="Més gran">A+</button></div>
   <div class="gt">Tipus de lletra</div><div class="seg" id="fF"><button data-v="1" style="font-family:Literata,serif">Serif</button><button data-v="0">Sans</button></div>
@@ -856,10 +887,10 @@ function lookSheet(){const sh=sheet(`<h3>Lectura</h3>
   $$('#fF button',sh).forEach(b=>b.onclick=()=>{S.serif=b.dataset.v==='1';ap()});$$('#fL button',sh).forEach(b=>b.onclick=()=>{S.lh=+b.dataset.v;ap()});$$('#fT button',sh).forEach(b=>b.onclick=()=>{S.theme=b.dataset.v;ap()});
   sheetOnClose=()=>{if($('#vSet').classList.contains('on'))renderSettings()};upd()}
 function applyLook(){const d=document.documentElement;d.dataset.t=S.theme;d.style.setProperty('--rfs',S.fs+'px');d.style.setProperty('--rlh',S.lh);d.style.setProperty('--rff',S.serif?"'Literata',Georgia,serif":"'Figtree',system-ui,sans-serif");const m=$('meta[name=theme-color]');if(m)m.content=getComputedStyle(d).getPropertyValue('--bg').trim()||'#131418'}
-function indexSheet(){if(!R)return;const{chunks,meta}=R;const heads=[];chunks.forEach((c,i)=>{if(c.h&&c.np)heads.push(i)});
+function indexSheet(only){if(!R)return;const{chunks,meta}=R;const heads=[];chunks.forEach((c,i)=>{if(c.h&&c.np)heads.push(i)});
   const pages=[];if(!heads.length&&meta.pages>1){let last=-1;chunks.forEach((c,i)=>{if(c.p!==last){pages.push(i);last=c.p}})}
-  const bms=[...meta.bm].sort((a,b)=>a-b);const sn=t=>esc(t.length>90?t.slice(0,88)+'…':t);
-  const sh=sheet(`<h3>${esc(meta.title)}</h3>${bms.length?`<div class="gt" style="margin-top:0">Marcadors</div>${bms.map(i=>`<button class="opt" data-go-i="${i}">${P.bm}<span class="rt">${sn(chunks[i].t)}<small>${meta.pages>1?esc(meta.pageLabel+' '+chunks[i].p)+' · ':''}${Math.round(100*i/Math.max(1,chunks.length-1))}%</small></span></button>`).join('')}`:''}
+  const bms=only?[]:[...meta.bm].sort((a,b)=>a-b);const sn=t=>esc(t.length>90?t.slice(0,88)+'…':t);
+  const sh=sheet(`<h3>${only?'Contingut':esc(meta.title)}</h3>${bms.length?`<div class="gt" style="margin-top:0">Marcadors</div>${bms.map(i=>`<button class="opt" data-go-i="${i}">${P.bm}<span class="rt">${sn(chunks[i].t)}<small>${meta.pages>1?esc(meta.pageLabel+' '+chunks[i].p)+' · ':''}${Math.round(100*i/Math.max(1,chunks.length-1))}%</small></span></button>`).join('')}`:''}
     <div class="gt"${bms.length?'':' style="margin-top:0"'}>${heads.length?'Índex':meta.pages>1?esc(meta.pageLabel==='Secció'?'Seccions':meta.pageLabel==='Foto'?'Fotos':'Pàgines'):'Posició'}</div>
     ${heads.length?heads.map(i=>`<button class="opt${chunks[R.idx]&&i<=R.idx&&(heads.find(h=>h>i)??1e9)>R.idx?' on':''}" data-go-i="${i}">${P.head}<span class="rt">${sn(chunks[i].t)}<small>${Math.round(100*i/Math.max(1,chunks.length-1))}%</small></span></button>`).join(''):pages.length?pages.slice(0,800).map(i=>`<button class="opt${chunks[i].p===chunks[R.idx].p?' on':''}" data-go-i="${i}">${P.page}<span class="rt">${esc(meta.pageLabel)} ${chunks[i].p}<small>${sn(chunks[i].t)}</small></span></button>`).join(''):`<button class="opt" data-go-i="0">${P.restart}<span class="rt">Torna al principi</span></button>`}`);
   $$('[data-go-i]',sh).forEach(b=>b.onclick=()=>{closeSheet();seek(+b.dataset.goI)});const on=$('.opt.on',sh);if(on)setTimeout(()=>on.scrollIntoView({block:'center'}),60)}
@@ -882,31 +913,23 @@ function folderMenu(id){const f=FOLD.find(x=>x.id===id);if(!f)return;const sh=sh
 function moveSheet(id){const b=books.find(x=>x.id===id);if(!b)return;const sh=sheet(`<h3>Mou a una carpeta</h3>${FOLD.map(f=>`<button class="opt${b.folder===f.id?' on':''}" data-f="${esc(f.id)}">${FOLDIC}<span class="rt">${esc(f.name)}</span>${b.folder===f.id?P.check:''}</button>`).join('')}<button class="opt" data-f="+"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="rt">Carpeta nova</span></button>${b.folder?`<button class="opt" data-f="-"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="rt">Treu-lo de la carpeta</span></button>`:''}`);
   $$('[data-f]',sh).forEach(o=>o.onclick=()=>{const v=o.dataset.f;if(v==='+'){newFolderSheet(f=>{b.folder=f.id;saveMeta(b,1);toast('Mogut a «'+f.name+'»');renderLib()});return}b.folder=v==='-'?null:v;saveMeta(b,1);closeSheet();toast(v==='-'?'Tret de la carpeta':'Mogut a «'+folderName(v)+'»');renderLib()})}
 function libMenu(){const sh=sheet(`<h3>Biblioteca</h3><div class="gt" style="margin-top:0">Ordena per</div>${[['recent','Escoltats recentment'],['added','Afegits recentment'],['title','Títol'],['progress','Progrés']].map(([k,l])=>`<button class="opt${S.sort===k?' on':''}" data-o="${k}"><span class="rt">${l}</span>${S.sort===k?P.check:''}</button>`).join('')}<div class="gt">Més</div><button class="opt" data-act="newfolder">${FOLDIC}<span class="rt">Crea una carpeta</span></button><button class="opt dan" data-act="wipe">${P.trash}<span class="rt">Esborra tota la biblioteca</span></button>`);$$('[data-o]',sh).forEach(b=>b.onclick=()=>{S.sort=b.dataset.o;saveS();closeSheet();renderLib()})}
-function moreSheet(){if(!R)return;const isPdf=R.meta.format==='pdf'&&R.meta.hasFile;const sh=sheet(`<h3>${esc(R.meta.title)}</h3>
-  <button class="opt" data-m="search"><svg class="ic" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg><span class="rt">Cerca al text</span></button>
-  <button class="opt" data-m="idx">${P.head}<span class="rt">Índex i marcadors</span></button>
-  ${isPdf?`<button class="opt" data-m="view">${P.page}<span class="rt">${R.orig?'Mostra com a text':'Mostra la pàgina original'}</span></button>`:''}
-  <button class="opt" data-m="look">${P.timer}<span class="rt">Text, tema i temporitzador${sleep?'<small>Temporitzador: '+esc(sleepLabel())+'</small>':''}</span></button>
-  <button class="opt" data-m="voice">${P.speak}<span class="rt">Veu</span></button>
-  <button class="opt" data-m="move">${FOLDIC}<span class="rt">Mou a una carpeta</span></button>`);
-  $$('[data-m]',sh).forEach(o=>o.onclick=()=>{const m=o.dataset.m;if(m==='search')searchSheet();else if(m==='idx')indexSheet();else if(m==='look')lookSheet();else if(m==='voice')S.engine==='azure'?azVoiceSheet(R.meta.lang):voiceSheet();else if(m==='move')moveSheet(R.meta.id);else if(m==='view'){closeSheet();toggleOrig()}})}
 function searchSheet(){if(!R)return;const nf=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const sh=sheet(`<h3>Cerca al text</h3><input class="field" id="sQ" type="search" placeholder="Paraula o frase" autocomplete="off"><div id="sR" class="hitlist"></div>`);const inp=$('#sQ',sh);setTimeout(()=>inp.focus(),250);
   let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{const q=nf(inp.value.trim());const box=$('#sR',sh);if(q.length<2){box.innerHTML='';return}const hits=[];R.chunks.forEach((c,i)=>{if(hits.length<80){const k=nf(c.t).indexOf(q);if(k>=0)hits.push([i,k])}});
     box.innerHTML=hits.length?`<div class="gt" style="margin-top:4px">${hits.length>=80?'80+':hits.length} resultats</div>`+hits.map(([i,k])=>{const c=R.chunks[i].t;const a=Math.max(0,k-40);return`<button class="opt" data-i="${i}"><span class="rt">${a?'…':''}${esc(c.slice(a,k))}<mark>${esc(c.slice(k,k+q.length))}</mark>${esc(c.slice(k+q.length,k+q.length+70))}…<small>${R.meta.pages>1?esc(R.meta.pageLabel)+' '+R.chunks[i].p+' · ':''}${Math.round(100*i/Math.max(1,R.chunks.length-1))}%</small></span></button>`}).join(''):'<p class="none">Cap resultat</p>';
     $$('[data-i]',box).forEach(b=>b.onclick=()=>{closeSheet();seek(+b.dataset.i)})},200)}}
 function stopAll(){pause();AZ.reset();if(readerOn)closeReader();R=null;$('#rtext').innerHTML='';$('#rpages').innerHTML='';PV.els=[];uiMini();renderHome()}
-function pasteSheet(){const sh=sheet(`<h3>Enganxa un text</h3><input class="field" id="pT" placeholder="Títol (opcional)" maxlength="160"><textarea class="field" id="pX" placeholder="Enganxa aquí el text que vols escoltar"></textarea><div class="sactions"><button class="btn" id="pC">Cancel·la</button><button class="btn pri" id="pS">Desa i escolta</button></div>`);
-  $('#pC',sh).onclick=()=>closeSheet();$('#pS',sh).onclick=async()=>{const x=$('#pX',sh).value.trim();if(!x){toast('Primer enganxa-hi un text');return}let t=$('#pT',sh).value.trim();if(!t)t=x.replace(/\s+/g,' ').slice(0,48)+(x.length>48?'…':'');try{const m=await saveBook({...fromText(x),title:t,format:'paste'});closeSheet();refresh();openBook(m.id,true)}catch(e){toast(e.message)}};setTimeout(()=>$('#pX',sh).focus(),250)}
 function bookMenu(id){const b=books.find(x=>x.id===id);if(!b)return;const sh=sheet(`<h3>${esc(b.title)}</h3>
   <button class="opt" data-m="open">${P.open}<span class="rt">Obre</span></button>
   <button class="opt" data-m="start">${P.restart}<span class="rt">Escolta des del principi</span></button>
    <button class="opt" data-m="move">${FOLDIC}<span class="rt">Mou a una carpeta</span></button>
+  <button class="opt" data-m="q">${svgI(I5.queue)}<span class="rt">${(S.queue||[]).includes(id)?'Treu-lo de la cua':'Afegeix a la cua'}</span></button>
   <button class="opt" data-m="ren">${P.edit}<span class="rt">Canvia el títol</span></button>
   <div id="renBox" hidden><input class="field" id="renI" maxlength="160"><div class="sactions"><button class="btn pri" id="renS">Desa el títol</button></div></div>
   <button class="opt dan" data-m="del">${P.trash}<span class="rt">Esborra<small id="delS">${esc(FMT[b.format]||'')} · ${b.words.toLocaleString('ca')} paraules</small></span></button>`);
   $$('[data-m]',sh).forEach(o=>o.onclick=async()=>{const m=o.dataset.m;
     if(m==='open'){closeSheet();setTimeout(()=>openBook(id),60)}
     if(m==='move'){moveSheet(id);return}
+    if(m==='q'){S.queue=S.queue||[];const k=S.queue.indexOf(id);if(k>=0)S.queue.splice(k,1);else S.queue.push(id);saveS();closeSheet();toast(k>=0?'Tret de la cua':'Afegit a la cua');return}
     if(m==='start'){closeSheet();setTimeout(()=>openBook(id,true,true),60)}
     if(m==='ren'){$('#renBox',sh).hidden=false;const i=$('#renI',sh);i.value=b.title;i.focus();$('#renS',sh).onclick=()=>{const v=i.value.trim();if(!v)return;b.title=v;saveMeta(b,1);if(R&&R.meta===b){$('#rTitle').textContent=v;media()}closeSheet();refresh()}}
     if(m==='del'){if(!o.dataset.sure){o.dataset.sure=1;o.querySelector('.rt').firstChild.textContent='Toca de nou per esborrar-lo';return}await delBook(id);closeSheet();refresh();toast('Esborrat')}})}
@@ -937,38 +960,24 @@ function linkSheet(){const sh=sheet(`<h3>Enganxa un enllaç</h3><input class="fi
 
 /* ---------- dictat ---------- */
 let dictCb=null;
-function dictateSheet(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const can=NATIVE&&NT.dictate||SR;let lang=ls('dictLang')||'ca-ES',rec=null,on=false;
-  const sh=sheet(`<h3>Dicta el text</h3><div class="seg" id="dL" style="margin-bottom:10px">${[['ca-ES','Català'],['es-ES','Castellà'],['en-US','Anglès']].map(([k,l])=>`<button data-v="${k}">${l}</button>`).join('')}</div><input class="field" id="dT" placeholder="Títol (opcional)" maxlength="160"><textarea class="field" id="dX" placeholder="${can?'Toca el micròfon i parla. Pots dictar diverses vegades.':'Aquest dispositiu no permet dictar. Pots escriure aquí.'}" style="min-height:28vh"></textarea><div class="sactions"><button class="btn" id="dM" ${can?'':'disabled'}><svg class="ic" viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15z M5.5 11a6.5 6.5 0 0 0 13 0 M12 17.5V21"/></svg><span>Dicta</span></button><button class="btn pri" id="dS">Desa i escolta</button></div>`);
-  const X=$('#dX',sh),M=$('#dM',sh);const add=t=>{t=String(t||'').trim();if(!t)return;X.value=(X.value.trim()?X.value.trim()+' ':'')+t[0].toUpperCase()+t.slice(1)+(/[.!?…]$/.test(t)?'':'.')};
-  const seg=()=>$$('#dL button',sh).forEach(b=>b.classList.toggle('on',b.dataset.v===lang));seg();$$('#dL button',sh).forEach(b=>b.onclick=()=>{lang=b.dataset.v;ls('dictLang',lang);seg()});
-  const stopRec=()=>{on=false;M.querySelector('span').textContent='Dicta';M.classList.remove('pri');try{rec&&rec.stop()}catch(e){}};
-  M.onclick=()=>{if(NATIVE&&NT.dictate){dictCb=add;NT.dictate(lang);return}if(on){stopRec();return}rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=false;rec.onresult=e=>{for(let k=e.resultIndex;k<e.results.length;k++)if(e.results[k].isFinal)add(e.results[k][0].transcript)};rec.onend=()=>{if(on)try{rec.start()}catch(e){stopRec()}};rec.onerror=e=>{if(e.error==='not-allowed')toast('Cal permís per al micròfon');stopRec()};try{rec.start();on=true;M.querySelector('span').textContent='Atura';M.classList.add('pri')}catch(e){toast('No es pot dictar')}};
-  $('#dS',sh).onclick=async()=>{stopRec();const x=X.value.trim();if(!x){toast('Primer dicta o escriu alguna cosa');return}let t=$('#dT',sh).value.trim()||x.slice(0,48)+(x.length>48?'…':'');try{const m=await saveBook({...fromText(x),title:t,format:'dictat'});closeSheet();refresh();openBook(m.id,true)}catch(e){toast(e.message)}};
-  sheetOnClose=()=>{stopRec();dictCb=null}}
 
 /* ---------- IA (Claude): resum, preguntes i qüestionari ---------- */
 async function claude(system,messages,max){if(!S.aiKey)throw new Error('Afegeix la clau de Claude a Ajustos › Intel·ligència artificial');
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':S.aiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:S.aiModel||'claude-haiku-5-5',max_tokens:max||1500,system,messages})});
   const j=await r.json().catch(()=>({}));if(!r.ok){const m=j.error&&j.error.message||'';throw new Error(r.status===401?'La clau de Claude no és correcta':r.status===429?'Massa peticions; espera un moment':m||('Error '+r.status))}return(j.content||[]).map(c=>c.text||'').join('').trim()}
-async function docText(meta){let ch=R&&R.meta.id===meta.id?R.chunks:await DB.get('texts',meta.id);if(!ch)throw new Error('no s\'ha trobat el text');let out='',lastP=-1;for(const c of ch){if(c.np)out+='\n\n';else out+=' ';out+=c.t;if(out.length>300000){out+='\n\n[…el document continua, però s\'ha retallat…]';break}}return out.trim()}
+async function docText(meta,p0,p1){let ch=R&&R.meta.id===meta.id?R.chunks:await DB.get('texts',meta.id);if(!ch)throw new Error('no s\'ha trobat el text');let out='',lastP=-1;for(const c of ch){if(p0&&(c.p<p0||c.p>p1))continue;if(c.np)out+='\n\n';else out+=' ';out+=c.t;if(out.length>300000){out+='\n\n[…el document continua, però s\'ha retallat…]';break}}return out.trim()}
 const aiSys=(meta,txt,task)=>[{type:'text',text:`Ets l'assistent de lectura de l'app Llegeix-me. ${task} Respon sempre en català, amb un to clar i proper, sense markdown complicat (pots fer servir guions per a llistes). Basa't només en el document.`},{type:'text',text:`<document titol="${meta.title.replace(/"/g,"'")}">\n${txt}\n</document>`,cache_control:{type:'ephemeral'}}];
-function aiPick(fn){if(!S.aiKey){aiSetupSheet();return}if(R&&readerOn){fn(R.meta);return}if(!books.length){toast('Primer afegeix algun document');return}
-  const sh=sheet(`<h3>Tria un document</h3>${recent().slice(0,30).map(b=>`<button class="opt" data-b="${esc(b.id)}">${P.open}<span class="rt">${esc(b.title)}<small>${esc(FMT[b.format]||'')}</small></span></button>`).join('')}`);$$('[data-b]',sh).forEach(o=>o.onclick=()=>fn(books.find(b=>b.id===o.dataset.b)))}
 function aiSetupSheet(){const sh=sheet(`<h3>Intel·ligència artificial</h3><p style="color:var(--mut);margin-top:0">El resum, les preguntes i el qüestionari funcionen amb Claude. Cal una clau d'API de Claude: es desa només en aquest mòbil.</p><input class="field" id="aK" type="password" autocomplete="off" placeholder="sk-ant-…"><div class="sactions"><button class="btn pri" id="aS">Desa i comprova</button></div><small id="aM" style="color:var(--mut)"></small><details class="note"><summary>Com aconseguir la clau</summary><ol><li>Entra a <b>console.anthropic.com</b> i crea un compte.</li><li>A <b>Billing</b>, afegeix una mica de saldo (amb 5 € en tens per a molts resums).</li><li>A <b>API Keys</b>, toca <b>Create Key</b> i copia-la.</li><li>Enganxa-la aquí.</li></ol></details>`);
   $('#aS',sh).onclick=async()=>{const k=$('#aK',sh).value.trim(),m=$('#aM',sh);if(!k){m.textContent='Enganxa la clau';return}S.aiKey=k;saveS();m.textContent='Comprovant…';m.className='';try{await claude('Respon només: OK',[{role:'user',content:'Prova'}],10);m.textContent='Connectat ✓';m.className='ok';setTimeout(()=>{closeSheet();if($('#vSet').classList.contains('on'))renderSettings()},900)}catch(e){m.textContent=e.message;m.className='bad'}}}
 function aiWait(sh,msg){$('#aiB',sh).innerHTML=`<div class="wave" style="margin:18px 0 8px"><i></i><i></i><i></i><i></i><i></i></div><p class="none" style="padding:4px">${esc(msg)}</p>`}
-async function aiSum(meta){const sh=sheet(`<h3>Resum</h3><div style="color:var(--mut);font-size:14px;margin:-8px 0 10px">${esc(meta.title)}</div><div id="aiB"></div>`);aiWait(sh,'Llegint el document i preparant el resum…');
-  try{const txt=await docText(meta);const out=await claude(aiSys(meta,txt,'Fes resums fidels i ben estructurats.'),[{role:'user',content:'Fes un resum del document: primer un paràgraf amb la idea central, després els punts clau (5–10 guions) i, si té capítols o parts, una línia per a cadascuna.'}],2000);
+async function aiSum(meta,p0,p1){if(meta.pages>1&&p0===undefined){const sh=sheet(`<div style="text-align:center"><h3 style="font-size:22px">Quina part del document vols que resumim?</h3><div style="width:96px;margin:6px auto 10px">${coverHTML(meta,1)}</div><b>${esc(meta.title)}</b><div class="pgsel"><button class="chip on" data-w="all">Totes les ${plural(meta.pageLabel)}</button><button class="chip" data-w="sel">Tria-les</button></div><div class="pgr" id="pR" hidden><input class="field" id="pA" type="number" min="1" max="${meta.pages}" value="1" style="margin:0"> a <input class="field" id="pB" type="number" min="1" max="${meta.pages}" value="${meta.pages}" style="margin:0"></div><button class="btn pri" id="pGo" style="width:100%;margin-top:8px">Continua amb totes</button></div>`);let all=true;$$('[data-w]',sh).forEach(b=>b.onclick=()=>{all=b.dataset.w==='all';$$('[data-w]',sh).forEach(x=>x.classList.toggle('on',x===b));$('#pR',sh).hidden=all;$('#pGo',sh).textContent=all?'Continua amb totes':'Continua'});$('#pGo',sh).onclick=()=>{if(all)return aiSum(meta,0,0);const a=clamp(+$('#pA',sh).value||1,1,meta.pages),b=clamp(+$('#pB',sh).value||meta.pages,a,meta.pages);aiSum(meta,a,b)};return}
+  const sh=sheet(`<h3>Resum${p0?' · '+esc(plural(meta.pageLabel))+' '+p0+'–'+p1:''}</h3><div style="color:var(--mut);font-size:14px;margin:-8px 0 10px">${esc(meta.title)}</div><div id="aiB"></div>`);aiWait(sh,'Llegint el document i preparant el resum…');
+  try{const txt=await docText(meta,p0,p1);const out=await claude(aiSys(meta,txt,'Fes resums fidels i ben estructurats.'),[{role:'user',content:'Fes un resum del document: primer un paràgraf amb la idea central, després els punts clau (5–10 guions) i, si té capítols o parts, una línia per a cadascuna.'}],2000);
     $('#aiB',sh).innerHTML=`<div class="aitext">${esc(out)}</div><div class="sactions"><button class="btn" id="aC">Copia</button><button class="btn pri" id="aL">Desa i escolta</button></div>`;
     $('#aC',sh).onclick=()=>navigator.clipboard.writeText(out).then(()=>toast('Copiat')).catch(()=>toast('No s\'ha pogut copiar'));
-    $('#aL',sh).onclick=async()=>{const m=await saveBook({...fromText(out),title:'Resum: '+meta.title,format:'ai'});if(meta.folder){m.folder=meta.folder;saveMeta(m,1)}closeSheet();refresh();openBook(m.id,true)}}
+    $('#aL',sh).onclick=async()=>{const m=await saveBook({...fromText(out),title:'Resum: '+meta.title+(p0?' ('+p0+'–'+p1+')':''),format:'ai'});if(meta.folder){m.folder=meta.folder;saveMeta(m,1)}closeSheet();refresh();openBook(m.id,true)}}
   catch(e){$('#aiB',sh).innerHTML=`<p class="none">${esc(e.message)}</p>`}}
 const CHATS={};
-function aiAsk(meta){const msgs=CHATS[meta.id]||(CHATS[meta.id]=[]);let txt=null;const sh=sheet(`<h3>Pregunta a la IA</h3><div style="color:var(--mut);font-size:14px;margin:-8px 0 6px">${esc(meta.title)}</div><div class="chat" id="aiC"></div><div style="display:flex;gap:8px"><input class="field" id="aiQ" placeholder="Què vols saber del document?" style="margin:0"><button class="btn pri" id="aiS" aria-label="Envia">➤</button></div>`);
-  const C=$('#aiC',sh),Q=$('#aiQ',sh);const draw=()=>{C.innerHTML=(msgs.length?'':`<p class="none" style="padding:10px">Exemples: «De què parla el capítol 3?», «Explica-m'ho més fàcil», «Quines són les idees principals?»</p>`)+msgs.map(m=>`<div class="msg ${m.role==='user'?'me':'ai'}">${esc(m.content)}</div>`).join('');sh.scrollTop=sh.scrollHeight};draw();setTimeout(()=>Q.focus(),250);
-  const send=async()=>{const q=Q.value.trim();if(!q)return;Q.value='';msgs.push({role:'user',content:q});draw();C.insertAdjacentHTML('beforeend','<div class="msg ai" id="aiW">…</div>');sh.scrollTop=sh.scrollHeight;
-    try{if(txt===null)txt=await docText(meta);const a=await claude(aiSys(meta,txt,'Respon preguntes sobre el document de manera breu i precisa. Si la resposta no hi és, digues-ho.'),msgs.slice(-12),1200);msgs.push({role:'assistant',content:a})}catch(e){msgs.pop();toast(e.message)}draw()};
-  $('#aiS',sh).onclick=send;Q.onkeydown=e=>{if(e.key==='Enter')send()}}
 async function aiQuiz(meta){const sh=sheet(`<h3>Qüestionari</h3><div style="color:var(--mut);font-size:14px;margin:-8px 0 10px">${esc(meta.title)}</div><div id="aiB"></div>`);aiWait(sh,'Preparant les preguntes…');
   try{const txt=await docText(meta);let out=await claude(aiSys(meta,txt,'Crea preguntes de comprensió.'),[{role:'user',content:'Crea 6 preguntes de resposta múltiple sobre el document. Respon NOMÉS amb JSON vàlid, sense res més: [{"q":"pregunta","o":["opció A","opció B","opció C","opció D"],"a":0,"e":"explicació breu"}] on "a" és l\'índex de la correcta.'}],2500);
     out=out.replace(/^```(?:json)?\s*|\s*```$/g,'');const Qs=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1));let ok=0,done=0;
@@ -976,6 +985,127 @@ async function aiQuiz(meta){const sh=sheet(`<h3>Qüestionari</h3><div style="col
     $$('.qz',sh).forEach(box=>{const q=Qs[+box.dataset.k];$$('button',box).forEach(b=>b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;done++;const j=+b.dataset.j;if(j===q.a)ok++;b.classList.add(j===q.a?'ok':'ko');$$('button',box)[q.a].classList.add('ok');box.querySelector('.ex').hidden=false;if(done===Qs.length)$('#qzS',sh).textContent=`Resultat: ${ok} de ${Qs.length}`})})}
   catch(e){$('#aiB',sh).innerHTML=`<p class="none">${esc(e instanceof SyntaxError?'La IA no ha tornat un qüestionari vàlid. Torna-ho a provar.':e.message)}</p>`}}
 
+/* ---------- v1.5: menú ⋯, miniatures, marcadors, cua, correcció, veus, IA, editor ---------- */
+const plural=l=>({Pàgina:'pàgines',Secció:'seccions',Foto:'fotos'}[l]||l.toLowerCase()+'s');
+const svgI=d=>`<svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const I5={search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4',ren:'M4 20h4L19 9l-4-4L4 16z M13 7l4 4',aa:'M3 18 8 6l5 12 M4.8 14h6.4 M15 11.5c.6-1.4 4.5-1.6 4.5 1V18 M19.5 14.5c-3-.5-5 .3-5 1.8 0 1.7 3.6 1.8 5-.3',toc:'M8 6h12 M8 12h12 M8 18h12 M4 6h.01 M4 12h.01 M4 18h.01',bm:'M6.5 3.5h11v17l-5.5-4-5.5 4z',queue:'M4 6h16 M4 11h16 M4 16h9 M17 14v6 M14 17h6',moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',fix:'M4 6V4h12v2 M10 4v14 M7 18h6 M15 13l2 2 4-4',off:'M3 3l18 18 M8.5 16.5a5 5 0 0 1 7 0 M5 13a10 10 0 0 1 4.5-2.6 M12 20h.01 M19 13a10 10 0 0 0-2-1.5 M2 9.5a15 15 0 0 1 4-2.5 M22 9.5A15 15 0 0 0 11 5.1',set:'M9 18l6-6-6-6',stop:'M6 6h12v12H6z',del:'M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3',plus:'M12 5v14M5 12h14'};
+function moreSheet(){if(!R)return;const m=R.meta,isPdf=m.format==='pdf'&&m.hasFile;const pg=m.pages>1?`${m.pages} ${plural(m.pageLabel)}`:'';
+  const words=m.words>=1000?(m.words/1000).toFixed(1).replace('.',',')+'k':m.words;
+  const sh=sheet(`<div class="mhead">${coverHTML(m)}<span class="rt"><b>${esc(m.title)}</b><small>${words} paraules${pg?' · '+pg:''} · ${esc(FMT[m.format]||m.format)}</small></span></div>
+  <div class="mtiles"><button class="tile" data-m="search">${svgI(I5.search)}<span>Cerca</span></button><button class="tile" data-m="ren">${svgI(I5.ren)}<span>Canvia el nom</span></button><button class="tile" data-m="look">${svgI(I5.aa)}<span>Aparença</span></button></div>
+  <button class="opt" data-m="toc">${svgI(I5.toc)}<span class="rt">Contingut</span></button>
+  <button class="opt" data-m="bms">${svgI(I5.bm)}<span class="rt">Marcadors</span><span class="side" data-m="bmadd" role="button" aria-label="Afegeix un marcador aquí">${svgI('M6.5 3.5h11v17l-5.5-4-5.5 4z M12 7.5v6 M9 10.5h6')}</span></button>
+  <button class="opt" data-m="queue">${svgI(I5.queue)}<span class="rt">Cua<small>${S.queue&&S.queue.length?S.queue.length+' en espera':'Què s\'escoltarà després'}</small></span></button>
+  <button class="opt" data-m="sleep">${svgI(I5.moon)}<span class="rt">Temporitzador d'apagada${sleep?'<small>'+esc(sleepLabel())+'</small>':''}</span></button>
+  ${isPdf?`<button class="opt" data-m="view">${P.page}<span class="rt">${R.orig?'Mostra com a text':'Mostra la pàgina original'}</span></button>`:''}
+  <button class="opt" data-m="fix">${svgI(I5.fix)}<span class="rt">Corregeix el text<small>${m.pages>1?esc(m.pageLabel)+' '+R.chunks[R.idx].p+' de '+m.pages:'El paràgraf que s\'està llegint'}</small></span></button>
+  <button class="opt" data-m="offline">${svgI(I5.off)}<span class="rt">Escolta sense connexió<small>${S.engine==='azure'?'Baixa tot l\'àudio de les veus naturals':'Les veus del mòbil ja funcionen sense connexió'}</small></span></button>
+  <button class="opt" data-m="listen">${P.speak}<span class="rt">Ajustos d'escolta</span><span class="side">${svgI(I5.set)}</span></button>
+  <button class="opt" data-m="move">${FOLDIC}<span class="rt">Mou a una carpeta</span></button>
+  <button class="opt" data-m="stop">${svgI(I5.stop)}<span class="rt">Atura i tanca el llibre</span></button>
+  <button class="opt dan" data-m="del">${svgI(I5.del)}<span class="rt">Elimina l'arxiu</span></button>`);
+  sh.addEventListener('click',e=>{const o=e.target.closest('[data-m]');if(!o)return;e.stopPropagation();const k=o.dataset.m;
+    if(k==='bmadd'){toggleBm();closeSheet();return}if(k==='search')searchSheet();else if(k==='ren')renameSheet(m.id);else if(k==='look')lookSheet();else if(k==='toc')indexSheet(true);else if(k==='bms')bmSheet();else if(k==='queue')queueSheet();else if(k==='sleep')lookSheet();else if(k==='fix')fixSheet();else if(k==='offline')offlineAudio();else if(k==='listen')listenSheet();else if(k==='move')moveSheet(m.id);
+    else if(k==='view'){closeSheet();toggleOrig()}else if(k==='stop'){closeSheet();setTimeout(stopAll,200)}
+    else if(k==='del'){if(!o.dataset.sure){o.dataset.sure=1;o.querySelector('.rt').textContent='Toca de nou per eliminar-lo';return}closeSheet();setTimeout(async()=>{await delBook(m.id);refresh();toast('Eliminat')},200)}})}
+function renameSheet(id){const b=books.find(x=>x.id===id);if(!b)return;const sh=sheet(`<h3>Canvia el nom</h3><input class="field" id="rnI" maxlength="160"><div class="sactions"><button class="btn pri" id="rnS">Desa</button></div>`);const i=$('#rnI',sh);i.value=b.title;setTimeout(()=>{i.focus();i.select()},250);
+  const go=()=>{const v=i.value.trim();if(!v)return;b.title=v;saveMeta(b,1);if(R&&R.meta===b){$('#rTitle').textContent=v;media();uiMini()}closeSheet();refresh()};$('#rnS',sh).onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
+function bmSheet(){if(!R)return;const{chunks,meta}=R;const bms=[...meta.bm].sort((a,b)=>a-b);const sn=t=>esc(t.length>110?t.slice(0,108)+'…':t);
+  const sh=sheet(`<h3>Marcadors</h3><button class="opt" id="bmAdd">${svgI(I5.plus)}<span class="rt">${meta.bm.includes(R.idx)?'Treu el marcador d\'aquí':'Afegeix un marcador aquí'}<small>${sn(chunks[R.idx].t)}</small></span></button>${bms.length?bms.map(i=>`<div class="vrow"><button class="opt" data-go-i="${i}" style="border:0">${P.bm}<span class="rt">${sn(chunks[i].t)}<small>${meta.pages>1?esc(meta.pageLabel+' '+chunks[i].p)+' · ':''}${Math.round(100*i/Math.max(1,chunks.length-1))}%</small></span></button><button class="ib" data-rm="${i}" aria-label="Treu-lo">${P.trash}</button></div>`).join(''):'<p class="none">Encara no hi ha cap marcador.</p>'}`);
+  $('#bmAdd',sh).onclick=()=>{toggleBm();bmSheet()};$$('[data-go-i]',sh).forEach(b=>b.onclick=()=>{closeSheet();seek(+b.dataset.goI)});
+  $$('[data-rm]',sh).forEach(b=>b.onclick=()=>{const i=+b.dataset.rm;meta.bm=meta.bm.filter(x=>x!==i);if(R.els[i])R.els[i].classList.remove('bm');$('#rBm').classList.toggle('on',meta.bm.includes(R.idx));saveMeta(meta,1);bmSheet()})}
+function thumbsSheet(){if(!R)return;const m=R.meta,cur=R.chunks[R.idx].p||1;const sh=sheet(`<h3>${esc(m.title)}</h3><div class="thumbs">${Array.from({length:m.pages},(_,k)=>`<button class="thumb${k+1===cur?' on':''}" data-p="${k+1}"><span class="tp"><canvas width="10" height="14"></canvas></span>${k+1}</button>`).join('')}</div>`);
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);drawThumb(+e.target.dataset.p,e.target.querySelector('canvas'))}},{root:sh,rootMargin:'300px 0px'});$$('.thumb',sh).forEach(t=>io.observe(t));
+  $$('.thumb',sh).forEach(t=>t.onclick=()=>{const p=+t.dataset.p,i=(R.byPage[p]||[])[0];closeSheet();if(i!==undefined)seek(i);else toast('Aquesta pàgina no té text per llegir')});
+  const on=$('.thumb.on',sh);if(on)setTimeout(()=>on.scrollIntoView({block:'center'}),80);sheetOnClose=()=>io.disconnect()}
+const thumbQ={q:Promise.resolve()};
+function drawThumb(p,c){thumbQ.q=thumbQ.q.then(async()=>{try{const doc=await pvDoc();const pg=await doc.getPage(p);const v1=pg.getViewport({scale:1});const w=Math.min(300,Math.round(c.parentElement.clientWidth*(window.devicePixelRatio||1)));const v=pg.getViewport({scale:w/v1.width});c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise}catch(e){}})}
+/* cua */
+function queueSheet(){S.queue=(S.queue||[]).filter(id=>books.some(b=>b.id===id));const Q=S.queue;const cand=recent().filter(b=>!Q.includes(b.id)&&(!R||b.id!==R.meta.id)).slice(0,20);
+  const sh=sheet(`<h3>Cua</h3><p style="color:var(--mut);margin-top:-6px">Quan acabi el llibre, començarà el primer de la cua.</p>${Q.length?Q.map((id,k)=>{const b=books.find(x=>x.id===id);return`<div class="vrow"><span class="opt" style="border:0">${coverHTML(b)}<span class="rt">${k+1}. ${esc(b.title)}</span></span><button class="ib" data-up="${k}" aria-label="Puja">↑</button><button class="ib" data-qx="${k}" aria-label="Treu">${P.trash}</button></div>`}).join(''):'<p class="none">La cua és buida.</p>'}${cand.length?`<div class="gt">Afegeix a la cua</div>${cand.map(b=>`<button class="opt" data-qa="${esc(b.id)}">${svgI(I5.plus)}<span class="rt">${esc(b.title)}<small>${pct(b)}% · ${esc(FMT[b.format]||'')}</small></span></button>`).join('')}`:''}`);
+  $$('.vrow .cov',sh).forEach(c=>c.style.width='36px');
+  $$('[data-qa]',sh).forEach(o=>o.onclick=()=>{S.queue.push(o.dataset.qa);saveS();queueSheet()});$$('[data-qx]',sh).forEach(o=>o.onclick=()=>{S.queue.splice(+o.dataset.qx,1);saveS();queueSheet()});
+  $$('[data-up]',sh).forEach(o=>o.onclick=()=>{const k=+o.dataset.up;if(k>0){[S.queue[k-1],S.queue[k]]=[S.queue[k],S.queue[k-1]];saveS();queueSheet()}})}
+function onBookEnd(){const Q=(S.queue||[]).filter(id=>books.some(b=>b.id===id)&&(!R||id!==R.meta.id));if(Q.length){const next=Q[0];S.queue=Q.slice(1);saveS();const b=books.find(x=>x.id===next);toast('Següent: '+b.title);setTimeout(()=>openBook(next,true,(b.pos||0)>=b.n-1),900)}else toast('Has arribat al final')}
+/* corregir el text */
+function fixSheet(){if(!R)return;const C=R.chunks;let a=R.idx,b=R.idx+1;while(a>0&&!C[a].np)a--;while(b<C.length&&!C[b].np)b++;const orig=C.slice(a,b).map(c=>c.t).join(' ');
+  const sh=sheet(`<h3>Corregeix el text</h3><p style="color:var(--mut);margin-top:-6px">Canvia el que la veu llegeix malament: paraules partides, números, sigles…</p><textarea class="field" id="fxT" style="min-height:34vh"></textarea><div class="sactions"><button class="btn" id="fxC">Cancel·la</button><button class="btn pri" id="fxS">Desa</button></div>`);
+  const T=$('#fxT',sh);T.value=orig;$('#fxC',sh).onclick=()=>closeSheet();
+  $('#fxS',sh).onclick=async()=>{const txt=clean(T.value);if(!txt){toast('El text no pot quedar buit');return}if(txt===clean(orig)){closeSheet();return}const was=TTS.playing;if(was)pause();
+    const p=C[a].p,h=C[a].h;const ss=h?[txt]:sentences(txt);const nc=ss.map((t,k)=>({t,p,np:k?0:1,h}));const delta=nc.length-(b-a);
+    R.chunks=C.slice(0,a).concat(nc,C.slice(b));const m=R.meta;m.bm=m.bm.filter(i=>i<a||i>=b).map(i=>i>=b?i+delta:i);m.n=R.chunks.length;
+    R.w=R.chunks.map(c=>wc(c.t));R.cw=[0];R.w.forEach((x,i)=>R.cw.push(R.cw[i]+x));m.words=R.cw[R.cw.length-1];Object.assign(R,buildSegs(R.chunks));R.byPage={};R.chunks.forEach((c,k)=>{(R.byPage[c.p]||(R.byPage[c.p]=[])).push(k)});
+    await DB.put('texts',R.chunks,m.id);saveMeta(m,1);NTL=null;AZ.reset();PV.map={};R.cur=undefined;renderReader();if(R.orig){$('#rpages').hidden=false;$('#rtext').hidden=true;$('#rOrig').classList.add('on')}setCurrent(a,true);closeSheet();toast('Text corregit');if(was)play()}}
+/* escolta sense connexió (veus naturals) */
+async function offlineAudio(){if(!R)return;if(S.engine!=='azure'){closeSheet();toast('Les veus del mòbil ja funcionen sense connexió');return}if(!S.azKey){toast('Primer afegeix la clau d\'Azure');return}closeSheet();const n=R.segs.length,id=R.meta.id;let ok=0;
+  for(let s=0;s<n;s++){if(!R||R.meta.id!==id)break;busy('Baixant l\'àudio…',`${s+1} de ${n} trossos`,s/n);try{await AZ.get(s);ok++}catch(e){busy(false);toast(e.message);return}}busy(false);toast(ok===n?'Llest: ja pots escoltar-lo sense connexió':'Baixada aturada')}
+function listenSheet(){const sh=sheet(`<h3>Ajustos d'escolta</h3>
+  <button class="opt" data-l="voice">${P.speak}<span class="rt">Veu<small>${esc(S.engine==='azure'?azVoiceFor(R?R.meta.lang:'ca').split('-')[2].replace(/Multilingual|Neural/g,''):R&&R.voice?voiceName(R.voice):'—')}</small></span></button>
+  <button class="opt" data-l="speed">${P.timer}<span class="rt">Velocitat<small>${S.rate.toFixed(1)}×${S.autoOn?' · augmenta sola':''}</small></span></button>
+  <button class="opt" data-l="engine">${svgI('M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z M16 9a4 4 0 0 1 0 6')}<span class="rt">Motor de veu<small>${S.engine==='azure'?'Veus naturals (Azure)':'Veus del mòbil'}</small></span></button>
+  <label class="opt"><span class="rt">Segueix el text automàticament<small>La pàgina es mou amb la lectura</small></span>${sw('lFol',S.follow!==false)}</label>`);
+  $$('[data-l]',sh).forEach(o=>o.onclick=()=>{const k=o.dataset.l;if(k==='voice')voiceSheet();else if(k==='speed')speedSheet();else{closeSheet();closeReader();go('set')}});$('#lFol',sh).onchange=e=>{S.follow=e.target.checked;saveS();if(R)R.follow=S.follow}}
+
+/* biblioteca de veus (mòbil i naturals) */
+function voiceSheet(lang,global){voiceLib(lang,global)}
+function azVoiceSheet(lang){voiceLib(lang,true)}
+async function voiceLib(lang,global){const az=S.engine==='azure';if(az&&!S.azKey){toast('Primer afegeix la clau d\'Azure a Ajustos');return}if(!az&&!hasTTS){toast('Aquest dispositiu no té veus');return}if(!az&&!V.length)loadVoices();
+  let L=lang||(R&&!global?R.meta.lang:'ca'),q='',list=null,prev=null;const sh=sheet(`<h3 style="display:flex;align-items:center;justify-content:space-between">Biblioteca de veus <button class="ib" id="vsB" aria-label="Cerca">${svgI(I5.search)}</button></h3><div class="vsearch" id="vsW" hidden><input class="field" id="vsQ" placeholder="Cerca una veu" style="margin:0"></div><div class="vtabs" id="vt"></div><div id="vl"><p class="none">Carregant veus…</p></div>${az?'':`${NATIVE?`<button class="opt" id="ttsSet">${P.speak}<span class="rt">Ajustos de veu del mòbil<small>Per descarregar més veus de Google</small></span></button>`:''}<div class="note">Vols veus més naturals? A Ajustos › Motor de veu › Veus naturals.</div>`}`);
+  const norm=()=>az?list.map(v=>({id:v.n,name:v.d,lang:v.l.toLowerCase(),sub:(v.ln||v.l)+' · '+(v.g==='Male'?'Home':'Dona'),tags:v.m?['Multilingüe']:[],raw:v})):V.map(v=>({id:v.voiceURI,name:voiceName(v),lang:normLang(v.lang),sub:langName(normLang(v.lang)),tags:voiceTags(v),raw:v}));
+  const selId=l=>az?azVoiceFor(l):((global?pickVoice({lang:l}):R&&R.voice)||{}).voiceURI;
+  const draw=()=>{if(!list)return;const all=norm();const langs=[...new Set(all.map(v=>v.lang.split('-')[0]))].sort((a,b)=>{const o=[R&&R.meta.lang,'ca','es','en','fr'];return(o.indexOf(a)+1||99)-(o.indexOf(b)+1||99)||langName(a).localeCompare(langName(b),'ca')});
+    if(!langs.includes(L)&&langs.length)L=langs[0];$('#vt',sh).innerHTML=langs.slice(0,30).map(l=>`<button class="chip${l===L?' on':''}" data-l="${esc(l)}">${esc(langName(l))}</button>`).join('');
+    const qq=q.toLowerCase();const vs=all.filter(v=>v.lang.split('-')[0]===L&&(!qq||v.name.toLowerCase().includes(qq)));const sel=selId(L);
+    const top=vs.slice().sort((a,b)=>(b.tags.includes('Alta qualitat')||b.tags.includes('Natural'))-(a.tags.includes('Alta qualitat')||a.tags.includes('Natural'))).slice(0,8);
+    const av=(v,sm)=>`<span class="ava${sm?' sm':''}${v.id===sel?' on':''}" style="--h:${hue(v.name+v.id)}">${esc((v.name.replace(/^Veu\s+/,'')[0]||'?').toUpperCase())}</span>`;
+    $('#vl',sh).innerHTML=vs.length?(qq?'':`<div class="gt" style="margin-top:4px">Destacades</div><div class="vrec">${top.map(v=>`<button class="vcard" data-id="${esc(v.id)}">${av(v)}<b>${esc(v.name)}</b><small>${esc(v.tags[0]||'Narrador')}</small></button>`).join('')}</div><div class="gt">Totes (${vs.length})</div>`)+vs.map(v=>`<div class="vrow"><button class="vpick${v.id===sel?' on':''}" data-id="${esc(v.id)}">${av(v,1)}<span class="rt"><b>${esc(v.name)}</b><small>${esc(v.sub)}${v.tags.map(t=>`<span class="tg">${esc(t)}</span>`).join('')}</small></span>${v.id===sel?P.check:''}</button><button class="ib" data-pv="${esc(v.id)}" aria-label="Escolta-la">${P.speak}</button></div>`).join(''):`<p class="none">No hi ha veus${qq?' amb aquest nom':' en aquest idioma'}.</p>`;
+    $$('[data-l]',sh).forEach(b=>b.onclick=()=>{L=b.dataset.l;draw()});
+    $$('[data-id]',sh).forEach(b=>b.onclick=()=>{const v=all.find(x=>x.id===b.dataset.id);if(!v)return;if(az){S.azVoice[L]=v.id;saveS();uiVoice();if(R&&R.meta.lang===L){AZ.reset();restartVoice()}}else{const r=v.raw;if(global){S.voices[L]=r.voiceURI;saveS();if(R&&R.meta.lang===L&&!R.meta.voice){R.voice=r;uiVoice();restartIfPlaying()}}else if(R){R.voice=r;R.meta.voice=r.voiceURI;S.voices[langOf(r)]=r.voiceURI;if(langOf(r)!==R.meta.lang)R.meta.lang=langOf(r);saveS();saveMeta(R.meta,1);uiVoice();restartIfPlaying()}}draw();toast('Veu: '+v.name)});
+    $$('[data-pv]',sh).forEach(b=>b.onclick=async()=>{const v=all.find(x=>x.id===b.dataset.pv);if(!v)return;if(TTS.playing)pause();const sample=SAMPLE[L]||SAMPLE.en;
+      if(az){b.classList.add('load');try{const blob=await azSynth(sample,v.id);if(prev)prev.pause();prev=new Audio(URL.createObjectURL(blob));prev.play()}catch(e){toast(e.message)}b.classList.remove('load');return}
+      const r=v.raw;if(NATIVE){NT.preview(r.name,sample,S.rate);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sample);try{u.voice=r}catch(e){}u.lang=r.lang;u.rate=S.rate;speechSynthesis.speak(u)})};
+  $('#vsB',sh).onclick=()=>{const w=$('#vsW',sh);w.hidden=!w.hidden;if(!w.hidden)$('#vsQ',sh).focus();else{q='';draw()}};$('#vsQ',sh).oninput=e=>{q=e.target.value.trim();draw()};
+  if($('#ttsSet',sh))$('#ttsSet',sh).onclick=()=>NT.openTtsSettings();sheetOnClose=()=>{if(prev)prev.pause();if($('#vSet').classList.contains('on'))renderSettings()};
+  try{list=az?await azList():V;if(!az&&!list.length){$('#vl',sh).innerHTML='<p class="none">Encara no s\'han carregat les veus del mòbil. Torna-ho a provar d\'aquí uns segons.</p>';return}draw()}catch(e){$('#vl',sh).innerHTML=`<p class="none">${esc(e.message)}</p>`}}
+
+/* editor de text de pantalla completa: escriu, enganxa o dicta */
+function textSheet(dictate){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const canD=NATIVE&&NT.dictate||SR;let lang=ls('dictLang')||'ca-ES',rec=null,on=false,t0=0,tick=0;
+  const sh=sheet(`<div class="edtop"><button class="ib" id="eX" aria-label="Tanca">${svgI('M6 6l12 12M18 6 6 18')}</button><span class="sp"></span><button class="ib" id="eU" aria-label="Desfés">${svgI('M9 14 4 9l5-5 M4 9h10a6 6 0 0 1 0 12h-3')}</button><button class="ib" id="eR" aria-label="Refés">${svgI('M15 14l5-5-5-5 M20 9H10a6 6 0 0 0 0 12h3')}</button></div>
+    <input class="field" id="eT" placeholder="Títol (opcional)" maxlength="160" style="margin-bottom:4px">
+    <textarea class="edarea" id="eA" placeholder="Dicta, escriu o enganxa el text"></textarea>
+    <div id="eRec" hidden><div class="rec"><i></i><span id="eRT">Transcrivint… 0:00</span><span class="sp" style="flex:1"></span><button class="ib sm" id="eRS" aria-label="Atura">${P.check}</button></div></div>
+    <div class="edbar"><button class="ib" id="eAa" aria-label="Mida del text">${svgI(I5.aa)}</button><select class="sel" id="eL">${[['ca-ES','CA'],['es-ES','ES'],['en-US','EN']].map(([k,l])=>`<option value="${k}"${k===lang?' selected':''}>${l}</option>`).join('')}</select><button class="ib" id="eM" aria-label="Dicta" ${canD?'':'disabled'}>${svgI('M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15z M5.5 11a6.5 6.5 0 0 0 13 0 M12 17.5V21')}</button><span class="sp"></span><button class="btn pri" id="eS">Escolta</button></div>`);
+  sh.classList.add('full');const A=$('#eA',sh);const hist=[''],hi={i:0};let ht;
+  const snap=()=>{clearTimeout(ht);ht=setTimeout(()=>{if(hist[hi.i]!==A.value){hist.splice(hi.i+1);hist.push(A.value);hi.i=hist.length-1}},400)};A.oninput=snap;
+  $('#eU',sh).onclick=()=>{if(hi.i>0){hi.i--;A.value=hist[hi.i]}};$('#eR',sh).onclick=()=>{if(hi.i<hist.length-1){hi.i++;A.value=hist[hi.i]}};
+  $('#eAa',sh).onclick=()=>A.classList.toggle('big');$('#eL',sh).onchange=e=>{lang=e.target.value;ls('dictLang',lang)};$('#eX',sh).onclick=()=>closeSheet();
+  const add=t=>{t=String(t||'').trim();if(!t)return;A.value=(A.value.trim()?A.value.trim()+' ':'')+t[0].toUpperCase()+t.slice(1)+(/[.!?…]$/.test(t)?'':'.');hist.push(A.value);hi.i=hist.length-1};
+  const stopRec=()=>{on=false;clearInterval(tick);$('#eRec',sh).hidden=true;try{rec&&rec.stop()}catch(e){}};
+  const startRec=()=>{if(NATIVE&&NT.dictate){dictCb=add;NT.dictate(lang);return}if(!SR){toast('Aquest dispositiu no permet dictar');return}rec=new SR();rec.lang=lang;rec.continuous=true;rec.interimResults=false;rec.onresult=e=>{for(let k=e.resultIndex;k<e.results.length;k++)if(e.results[k].isFinal)add(e.results[k][0].transcript)};rec.onend=()=>{if(on)try{rec.start()}catch(e){stopRec()}};rec.onerror=e=>{if(e.error==='not-allowed')toast('Cal permís per al micròfon');if(e.error!=='no-speech')stopRec()};
+    try{rec.start();on=true;t0=Date.now();$('#eRec',sh).hidden=false;tick=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000);$('#eRT',sh).textContent=`Transcrivint… ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},500)}catch(e){toast('No es pot dictar')}};
+  $('#eM',sh).onclick=()=>on?stopRec():startRec();$('#eRS',sh).onclick=stopRec;
+  $('#eS',sh).onclick=async()=>{stopRec();const x=A.value.trim();if(!x){toast('Primer escriu, enganxa o dicta alguna cosa');return}const t=$('#eT',sh).value.trim()||x.split('\n')[0].slice(0,60)+(x.split('\n')[0].length>60?'…':'');try{const m=await saveBook({...fromText(x),title:t,format:dictate?'dictat':'paste'});closeSheet();refresh();openBook(m.id,true)}catch(e){toast(e.message)}};
+  sheetOnClose=()=>{stopRec();dictCb=null};
+  if(dictate&&canD)setTimeout(startRec,350);else setTimeout(()=>{A.focus();if(!dictate&&navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{if(t&&!A.value){A.value=t;hist.push(t);hi.i=hist.length-1}}).catch(()=>{})},300)}
+function pasteSheet(){textSheet(false)}
+function dictateSheet(){textSheet(true)}
+
+/* pantalla d'IA */
+function aiConsent(cb){if(S.aiOk){cb();return}const sh=sheet(`<div style="text-align:center;padding:10px 6px"><h3 style="font-size:24px;line-height:1.2">Vols permetre la IA externa?</h3><p style="color:var(--mut)">El resum, les preguntes i el qüestionari envien el text del document a Claude (d'Anthropic) amb la teva clau. Ho pots desactivar quan vulguis a Ajustos.</p><button class="btn pri" id="acY" style="width:100%">Permet</button><button class="btn" id="acN" style="width:100%;margin-top:10px;background:none">Ara no</button></div>`);
+  $('#acY',sh).onclick=()=>{S.aiOk=true;saveS();cb()};$('#acN',sh).onclick=()=>closeSheet()}
+function aiPick(fn){if(!S.aiKey){aiSetupSheet();return}aiConsent(()=>{if(R&&readerOn){fn(R.meta);return}if(!books.length){toast('Primer afegeix algun document');return}
+  const sh=sheet(`<h3>Tria un document</h3>${recent().slice(0,30).map(b=>`<button class="opt" data-b="${esc(b.id)}">${P.open}<span class="rt">${esc(b.title)}<small>${esc(FMT[b.format]||'')}</small></span></button>`).join('')}`);$$('[data-b]',sh).forEach(o=>o.onclick=()=>fn(books.find(b=>b.id===o.dataset.b)))})}
+function aiHub(meta){const msgs=CHATS[meta.id]||(CHATS[meta.id]=[]);let txt=null;
+  const sh=sheet(`<div class="edtop"><button class="ib" id="hX" aria-label="Tanca">${svgI('M6 6l12 12M18 6 6 18')}</button><b style="flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px">${esc(meta.title)}</b><span style="width:44px"></span></div>
+   <div style="flex:1;overflow-y:auto" id="hB"><div class="aihub" id="hH">${coverHTML(meta,1)}<b>${esc(meta.title)}</b><p>Xateja amb la IA sobre aquest document</p><button class="gbtn a" data-a="sum">${svgI('M5 4h9l5 5v11H5z M14 4v5h5 M8 13h8 M8 17h5')}Resumeix el text</button><button class="gbtn c" data-a="quiz">${svgI('M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8.5 9l1.5 1.5 3-3 M8.5 15h7')}Crea un qüestionari</button></div><div class="chat" id="hC"></div></div>
+   <div class="aiin"><div class="row2"><input class="field" id="hQ" placeholder="Pregunta el que vulguis" style="margin:0"><button class="btn pri" id="hS" aria-label="Envia">➤</button></div><div class="chips"><button class="chip" data-a="sum">Resum</button><button class="chip" data-a="quiz">Qüestionari</button></div></div>`);
+  sh.classList.add('full');const C=$('#hC',sh),Q=$('#hQ',sh),B=$('#hB',sh);
+  const draw=()=>{$('#hH',sh).hidden=msgs.length>0;C.innerHTML=msgs.map(m=>`<div class="msg ${m.role==='user'?'me':'ai'}">${esc(m.content)}</div>`).join('');B.scrollTop=B.scrollHeight};draw();
+  $('#hX',sh).onclick=()=>closeSheet();$$('[data-a]',sh).forEach(b=>b.onclick=()=>b.dataset.a==='sum'?aiSum(meta):aiQuiz(meta));
+  const send=async()=>{const q=Q.value.trim();if(!q)return;Q.value='';msgs.push({role:'user',content:q});draw();C.insertAdjacentHTML('beforeend','<div class="msg ai">…</div>');B.scrollTop=B.scrollHeight;
+    try{if(txt===null)txt=await docText(meta);const a=await claude(aiSys(meta,txt,'Respon preguntes sobre el document de manera breu i precisa. Si la resposta no hi és, digues-ho.'),msgs.slice(-12),1200);msgs.push({role:'assistant',content:a})}catch(e){msgs.pop();toast(e.message)}draw()};
+  $('#hS',sh).onclick=send;Q.onkeydown=e=>{if(e.key==='Enter')send()}}
+function aiAsk(meta){aiHub(meta)}
 /* ---------- text de mostra ---------- */
 const SAMPLE_TEXT=`# Benvinguda a Llegeix-me
 
@@ -1018,7 +1148,7 @@ $('#q').oninput=()=>renderLib();
 $('#rClose').onclick=()=>closeReader();
 $('#rPlay').onclick=toggle;$('#mPlay').onclick=toggle;$('#mOpen').onclick=()=>{if(R)openBook(R.meta.id)};
 $('#rBack').onclick=()=>skip(-10);$('#rFwd').onclick=()=>skip(10);$('#mBack').onclick=()=>skip(-10);
-$('#rRate').onclick=speedSheet;$('#rVoice').onclick=()=>S.engine==='azure'?azVoiceSheet(R?R.meta.lang:'ca'):voiceSheet();$('#rMore').onclick=moreSheet;$('#rStop').onclick=stopAll;$('#fBack').onclick=()=>{curFolder=null;renderLib()};$('#qBtn').onclick=()=>{const b=$('#qBar');b.hidden=!b.hidden;if(!b.hidden)$('#q').focus();else{$('#q').value='';renderLib()}};$('#rIdx').onclick=indexSheet;$('#rBm').onclick=toggleBm;$('#rOrig').onclick=toggleOrig;
+$('#rRate').onclick=speedSheet;$('#rVoice').onclick=()=>S.engine==='azure'?azVoiceSheet(R?R.meta.lang:'ca'):voiceSheet();$('#rMore').onclick=moreSheet;$('#rStop').onclick=()=>$('#reader').classList.toggle('min');$('#fBack').onclick=()=>{curFolder=null;renderLib()};$('#qBtn').onclick=()=>{const b=$('#qBar');b.hidden=!b.hidden;if(!b.hidden)$('#q').focus();else{$('#q').value='';renderLib()}};$('#rIdx').onclick=()=>R&&R.meta.format==='pdf'&&R.meta.hasFile?thumbsSheet():indexSheet();$('#rBm').onclick=toggleBm;$('#rOrig').onclick=toggleOrig;
 $('#rpages').addEventListener('click',pvHit);
 ['touchmove','wheel'].forEach(ev=>$('#rpages').addEventListener(ev,()=>{if(!R||!readerOn)return;if(Date.now()-(R.autoScroll||0)<700)return;R.follow=false;$('#follow').hidden=false},{passive:true}));
 $('#rPos').addEventListener('input',e=>{if(!R)return;const i=+e.target.value;e.target.style.setProperty('--p',(i/Math.max(1,R.chunks.length-1)*100)+'%');const c=R.chunks[i];$('#rWhere').textContent=R.meta.pages>1?`${R.meta.pageLabel} ${c.p} de ${R.meta.pages}`:Math.round(100*i/Math.max(1,R.chunks.length-1))+'%'});
@@ -1040,7 +1170,7 @@ window.__nt={
   onIdx(id,i){if(!R||R.meta.id!==id||S.engine==='azure')return;if(i!==R.idx){R.autoW+=R.w[R.idx]||0;autoSpeed()}setCurrent(i)},
   onWord(id,i,c){if(R&&R.meta.id===id&&i===R.idx&&!document.hidden)hlWord(c)},
   onState(p){if(S.engine==='azure')return;TTS.playing=!!p;uiPlay();if(!p&&R)saveMeta(R.meta,1)},
-  onEnd(){TTS.playing=false;uiPlay();toast('Has arribat al final')},
+  onEnd(){TTS.playing=false;uiPlay();onBookEnd()},
   onSleep(){sleep=null;clearInterval(sleepTick);TTS.playing=false;uiPlay();uiPos();toast('Temporitzador: lectura aturada')},
   onError(m){TTS.playing=false;uiPlay();toast(m)},
   sync(){if(!R||S.engine==='azure')return;try{const st=JSON.parse(NT.state());if(st.id===R.meta.id){if(st.idx!==R.idx)setCurrent(st.idx,true);TTS.playing=!!st.playing;uiPlay()}}catch(e){}},

@@ -1,5 +1,5 @@
 // Llegeix-me — service worker: funciona sense connexió i rep arxius compartits
-const V = 'llegeixme-v5';
+const V = 'llegeixme-v6';
 const CDN = 'llegeixme-cdn';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
